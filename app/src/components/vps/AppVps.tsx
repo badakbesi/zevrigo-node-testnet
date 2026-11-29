@@ -1,8 +1,8 @@
 import { useEffect, type ReactNode } from 'react';
 import { ExternalLink, Loader2, Lock } from 'lucide-react';
+import { TEKS } from '../../lib/i18n';
 import { useAppStore, terapkanTemaDokumen } from '../../lib/store';
 import { perluKunci, useVpsStore } from '../../lib/storeVps';
-import { TEKS } from '../../lib/teks';
 import { ambilVpsApi, temaLokal } from '../../lib/vps';
 import { KartuLog } from '../KartuLog';
 import { KartuNode } from '../KartuNode';
@@ -31,6 +31,8 @@ function UtamaVps() {
   const galatSambung = useAppStore((s) => s.galatSambung);
   const salinTeks = useAppStore((s) => s.salinTeks);
   const alamat = useAppStore((s) => s.pengaturan.alamatHadiah);
+  const bahasa = useAppStore((s) => s.bahasa);
+  const t = TEKS[bahasa];
   const galat = useVpsStore((s) => s.galat);
   const pesan = useVpsStore((s) => s.pesan);
   const sibuk = useVpsStore((s) => s.sibuk);
@@ -70,11 +72,11 @@ function UtamaVps() {
   return (
     <div className="space-y-3">
       {galatSambung && (
-        <ErrorBox pesan={TEKS.vps.tidakTersambung} detail={galatSambung} onSalinDetail={salinTeks} />
+        <ErrorBox pesan={t.vps.tidakTersambung} detail={galatSambung} onSalinDetail={salinTeks} />
       )}
       <GalatVpsBox galat={galat} />
       <PesanBerhasil pesan={pesan} />
-      {sibuk === 'kendali' || sibuk === 'akses' ? <Sedang teks={TEKS.vps.memuat} /> : null}
+      {sibuk === 'kendali' || sibuk === 'akses' ? <Sedang teks={t.vps.memuat} /> : null}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
         <KartuNode />
         <KartuTambang />
@@ -99,6 +101,8 @@ export function AppVps() {
   const galat = useVpsStore((s) => s.galat);
   const muat = useVpsStore((s) => s.muat);
   const kunci = useVpsStore((s) => s.kunci);
+  const bahasa = useAppStore((s) => s.bahasa);
+  const t = TEKS[bahasa];
   const bukaTautan = (url: string): void => {
     void ambilVpsApi().bukaTautan(url);
   };
@@ -138,12 +142,12 @@ export function AppVps() {
         <div className="space-y-3">
           <GalatVpsBox galat={galat} />
           <Button variant="secondary" onClick={() => void muat()}>
-            {TEKS.vps.status.segarkan}
+            {t.vps.status.segarkan}
           </Button>
         </div>
       ) : (
         <div className="flex justify-center py-12">
-          <Loader2 aria-label={TEKS.vps.memuat} className="w-6 h-6 animate-spin text-emerald-600" />
+          <Loader2 aria-label={t.vps.memuat} className="w-6 h-6 animate-spin text-emerald-600" />
         </div>
       );
   } else if (tahap === 'baru') {
@@ -170,11 +174,11 @@ export function AppVps() {
               size="sm"
               disabled={sibuk !== null}
               onClick={() => void kunci()}
-              aria-label={TEKS.vps.kunciAplikasi}
-              title={TEKS.vps.kunciAplikasi}
+              aria-label={t.vps.kunciAplikasi}
+              title={t.vps.kunciAplikasi}
             >
               <Lock className="w-4 h-4" aria-hidden="true" />
-              <span>{TEKS.vps.kunci}</span>
+              <span>{t.vps.kunci}</span>
             </Button>
           ) : null
         }
@@ -187,7 +191,7 @@ export function AppVps() {
             onClick={() => bukaTautan('https://zevrigo.online/')}
             className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
           >
-            <span>{TEKS.kaki.panduan}</span>
+            <span>{t.kaki.panduan}</span>
             <ExternalLink className="w-3 h-3" aria-hidden="true" />
           </button>
           <button
@@ -195,7 +199,7 @@ export function AppVps() {
             onClick={() => bukaTautan('https://demo-explorer.zevrigo.online')}
             className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
           >
-            <span>{TEKS.kaki.explorer}</span>
+            <span>{t.kaki.explorer}</span>
             <ExternalLink className="w-3 h-3" aria-hidden="true" />
           </button>
         </div>

@@ -1,7 +1,8 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { useState } from 'react';
 import { AlertCircle, Check, ChevronDown, ChevronRight, Copy } from 'lucide-react';
-import { TEKS } from '../lib/teks';
+import { TEKS } from '../lib/i18n';
+import { useAppStore } from '../lib/store';
 
 export function Card({
   children,
@@ -120,6 +121,8 @@ export function ErrorBox({
   detail: string | null;
   onSalinDetail: (teks: string) => Promise<void>;
 }) {
+  const bahasa = useAppStore((s) => s.bahasa);
+  const t = TEKS[bahasa];
   const [terbuka, setTerbuka] = useState(false);
   const [tersalin, setTersalin] = useState(false);
 
@@ -156,7 +159,7 @@ export function ErrorBox({
                   ) : (
                     <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                   )}
-                  {TEKS.galat.detailTeknis}
+                  {t.galat.detailTeknis}
                 </button>
                 <button
                   type="button"
@@ -168,7 +171,7 @@ export function ErrorBox({
                   ) : (
                     <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                   )}
-                  {tersalin ? TEKS.galat.tersalin : TEKS.galat.salinDetail}
+                  {tersalin ? t.galat.tersalin : t.galat.salinDetail}
                 </button>
               </div>
               {terbuka && (

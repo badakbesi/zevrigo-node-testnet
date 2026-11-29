@@ -1,8 +1,8 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import type { GalatVps } from '../../lib/vps';
+import { TEKS } from '../../lib/i18n';
 import { useAppStore } from '../../lib/store';
-import { TEKS } from '../../lib/teks';
 import { Button, ErrorBox } from '../ui';
 
 const KELAS_ISIAN =
@@ -107,7 +107,7 @@ export function Konfirmasi({
   id,
   judul,
   isi,
-  labelYa = TEKS.vps.pemeliharaan.ya,
+  labelYa,
   bahaya = false,
   sibuk = false,
   onYa,
@@ -124,6 +124,8 @@ export function Konfirmasi({
   onBatal: () => void;
   children?: ReactNode;
 }) {
+  const bahasa = useAppStore((s) => s.bahasa);
+  const t = TEKS[bahasa];
   return (
     <div
       role="dialog"
@@ -140,10 +142,10 @@ export function Konfirmasi({
       {children}
       <div className="flex flex-wrap items-center gap-2">
         <Button variant={bahaya ? 'danger' : 'primary'} size="sm" disabled={sibuk} onClick={onYa}>
-          {labelYa}
+          {labelYa ?? t.vps.pemeliharaan.ya}
         </Button>
         <Button variant="secondary" size="sm" disabled={sibuk} onClick={onBatal}>
-          {TEKS.vps.pemeliharaan.batal}
+          {t.vps.pemeliharaan.batal}
         </Button>
       </div>
     </div>

@@ -13,7 +13,7 @@ import {
   type ModeAplikasi,
 } from './lib/backend';
 import { useAppStore } from './lib/store';
-import { TEKS } from './lib/teks';
+import { TEKS } from './lib/i18n';
 import { ambilVpsApi, createVpsBackend } from './lib/vps';
 
 /** Mode dipilih saat aplikasi mulai: desktop (node di komputer ini) atau VPS (Android, node di VPS pengguna). */
@@ -46,6 +46,8 @@ export default function App() {
 function AppDesktop() {
   const inisialisasi = useAppStore((s) => s.inisialisasi);
   const sedangMenutup = useAppStore((s) => s.sedangMenutup);
+  const bahasa = useAppStore((s) => s.bahasa);
+  const t = TEKS[bahasa];
   const bukaTautan = useAppStore((s) => s.bukaTautan);
   const segarkanKeadaan = useAppStore((s) => s.segarkanKeadaan);
   const galatSambung = useAppStore((s) => s.galatSambung);
@@ -102,7 +104,7 @@ function AppDesktop() {
               onClick={() => void bukaTautan('https://zevrigo.online/')}
               className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 rounded"
             >
-              <span>{TEKS.kaki.panduan}</span>
+              <span>{t.kaki.panduan}</span>
               <ExternalLink className="w-3 h-3" aria-hidden="true" />
             </button>
             <button
@@ -110,7 +112,7 @@ function AppDesktop() {
               onClick={() => void bukaTautan('https://demo-explorer.zevrigo.online')}
               className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 rounded"
             >
-              <span>{TEKS.kaki.explorer}</span>
+              <span>{t.kaki.explorer}</span>
               <ExternalLink className="w-3 h-3" aria-hidden="true" />
             </button>
           </div>
@@ -121,7 +123,7 @@ function AppDesktop() {
               onClick={() => void tanganiSimulasiGalat()}
               className="text-[11px] text-rose-600 hover:text-rose-500 dark:text-rose-400 dark:hover:text-rose-300 hover:underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 rounded"
             >
-              {TEKS.kaki.simulasiGalat}
+              {t.kaki.simulasiGalat}
             </button>
           )}
         </div>
@@ -143,10 +145,10 @@ function AppDesktop() {
               id="judul-sedang-menutup"
               className="text-sm font-semibold text-slate-900 dark:text-slate-100"
             >
-              {TEKS.app.menutupAplikasi}
+              {t.app.menutupAplikasi}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {TEKS.app.menutupAplikasiSub}
+              {t.app.menutupAplikasiSub}
             </p>
           </div>
         </div>

@@ -11,7 +11,8 @@ import {
   type Pengaturan,
   type Tema,
 } from './backend';
-import { keGalat, simpanTemaLokal } from './vps';
+import type { Lang } from './i18n';
+import { bahasaLokal, keGalat, simpanBahasaLokal, simpanTemaLokal } from './vps';
 
 const MAKS_BARIS_LOG = 500;
 
@@ -23,6 +24,7 @@ interface AppState {
   galatSambung: string | null;
   info: InfoAplikasi;
   pengaturanDimuat: boolean;
+  bahasa: Lang;
   pengaturan: Pengaturan;
   spandukDitutup: boolean;
   sedangMenutup: boolean;
@@ -41,6 +43,8 @@ interface AppState {
   segarkanKeadaan: () => Promise<void>;
   tutupSpanduk: () => void;
   ubahTema: (tema: Tema) => Promise<void>;
+  ubahBahasa: (bahasa: Lang) => void;
+  putarBahasa: () => void;
   putarTema: () => Promise<void>;
   ubahAlamatHadiah: (alamat: string) => Promise<void>;
   ubahJedaDetik: (jeda: 60 | 120 | 300) => Promise<void>;
@@ -73,6 +77,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   galatSambung: null,
   info: { versi: '0.1.0', versiNode: '' },
   pengaturanDimuat: false,
+  bahasa: bahasaLokal(),
   pengaturan: {
     alamatHadiah: '',
     jedaDetik: 120,
@@ -237,6 +242,15 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   tutupSpanduk(): void {
     set({ spandukDitutup: true });
+  },
+
+  ubahBahasa(bahasa: Lang): void {
+    simpanBahasaLokal(bahasa);
+    set({ bahasa });
+  },
+
+  putarBahasa(): void {
+    get().ubahBahasa(get().bahasa === 'id' ? 'en' : 'id');
   },
 
   async ubahTema(tema: Tema): Promise<void> {

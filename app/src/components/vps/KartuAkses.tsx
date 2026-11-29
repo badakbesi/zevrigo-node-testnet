@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Check, Copy, KeyRound } from 'lucide-react';
+import { TEKS } from '../../lib/i18n';
 import { useAppStore } from '../../lib/store';
 import { useVpsStore } from '../../lib/storeVps';
-import { TEKS } from '../../lib/teks';
 import { Button, Card } from '../ui';
 import { AreaTeks, Baris, Konfirmasi } from './Formulir';
 
@@ -20,6 +20,8 @@ export function KartuAkses() {
   const cabutAkses = useVpsStore((s) => s.cabutAkses);
   const lupakan = useVpsStore((s) => s.lupakan);
   const salinTeks = useAppStore((s) => s.salinTeks);
+  const bahasa = useAppStore((s) => s.bahasa);
+  const t = TEKS[bahasa];
   const [konfirmasi, setKonfirmasi] = useState<JenisKonfirmasi>(null);
   const [tersalin, setTersalin] = useState(false);
 
@@ -36,31 +38,31 @@ export function KartuAkses() {
     <Card className="space-y-3">
       <div className="flex items-center gap-2">
         <KeyRound aria-hidden="true" className="w-4 h-4 text-slate-500" />
-        <h2 className="text-base font-semibold">{TEKS.vps.akses.judul}</h2>
+        <h2 className="text-base font-semibold">{t.vps.akses.judul}</h2>
       </div>
       <dl>
-        <Baris label={TEKS.vps.akses.vps} nilai={`${info?.pengguna ?? ''}@${info?.host ?? ''}:${info?.port ?? ''}`} mono />
-        <Baris label={TEKS.vps.akses.sidik} nilai={info?.sidik ?? '-'} mono />
+        <Baris label={t.vps.akses.vps} nilai={`${info?.pengguna ?? ''}@${info?.host ?? ''}:${info?.port ?? ''}`} mono />
+        <Baris label={t.vps.akses.sidik} nilai={info?.sidik ?? '-'} mono />
         <Baris
-          label={TEKS.vps.akses.loginPassword}
-          nilai={loginMati ? TEKS.vps.akses.loginMati : TEKS.vps.akses.loginNyala}
+          label={t.vps.akses.loginPassword}
+          nilai={loginMati ? t.vps.akses.loginMati : t.vps.akses.loginNyala}
         />
       </dl>
       {!loginMati && (
         <Button size="sm" variant="primary" disabled={nonaktif} onClick={() => void amankan()}>
-          {TEKS.vps.akses.matikanLogin}
+          {t.vps.akses.matikanLogin}
         </Button>
       )}
 
       <section className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
         {teksEkspor === null ? (
           <Button size="sm" variant="secondary" disabled={nonaktif} onClick={() => void ekspor()}>
-            {TEKS.vps.akses.ekspor}
+            {t.vps.akses.ekspor}
           </Button>
         ) : (
           <div className="space-y-2">
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{TEKS.vps.akses.eksporIsi}</p>
-            <AreaTeks id="teks-ekspor" label={TEKS.vps.akses.ekspor} nilai={teksEkspor} bacaSaja />
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{t.vps.akses.eksporIsi}</p>
+            <AreaTeks id="teks-ekspor" label={t.vps.akses.ekspor} nilai={teksEkspor} bacaSaja />
             <div className="flex gap-2">
               <Button size="sm" variant="secondary" onClick={() => void salin(teksEkspor)}>
                 {tersalin ? (
@@ -68,10 +70,10 @@ export function KartuAkses() {
                 ) : (
                   <Copy aria-hidden="true" className="w-3.5 h-3.5" />
                 )}
-                <span>{tersalin ? TEKS.vps.akses.tersalin : TEKS.vps.akses.salin}</span>
+                <span>{tersalin ? t.vps.akses.tersalin : t.vps.akses.salin}</span>
               </Button>
               <Button size="sm" variant="ghost" onClick={tutupEkspor}>
-                {TEKS.vps.akses.tutup}
+                {t.vps.akses.tutup}
               </Button>
             </div>
           </div>
@@ -82,8 +84,8 @@ export function KartuAkses() {
         {konfirmasi === 'cabut' && (
           <Konfirmasi
             id="judul-cabut"
-            judul={TEKS.vps.akses.cabutJudul}
-            isi={TEKS.vps.akses.cabutIsi}
+            judul={t.vps.akses.cabutJudul}
+            isi={t.vps.akses.cabutIsi}
             bahaya
             sibuk={nonaktif}
             onYa={() => {
@@ -96,8 +98,8 @@ export function KartuAkses() {
         {konfirmasi === 'hapus' && (
           <Konfirmasi
             id="judul-hapus"
-            judul={TEKS.vps.akses.hapusJudul}
-            isi={TEKS.vps.akses.hapusIsi}
+            judul={t.vps.akses.hapusJudul}
+            isi={t.vps.akses.hapusIsi}
             bahaya
             sibuk={nonaktif}
             onYa={() => {
@@ -110,10 +112,10 @@ export function KartuAkses() {
         {konfirmasi === null && (
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="danger" disabled={nonaktif} onClick={() => setKonfirmasi('cabut')}>
-              {TEKS.vps.akses.cabut}
+              {t.vps.akses.cabut}
             </Button>
             <Button size="sm" variant="secondary" disabled={nonaktif} onClick={() => setKonfirmasi('hapus')}>
-              {TEKS.vps.akses.hapus}
+              {t.vps.akses.hapus}
             </Button>
           </div>
         )}

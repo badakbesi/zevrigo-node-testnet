@@ -15,6 +15,7 @@ import {
   type Pengaturan,
   type Tema,
 } from './backend';
+import type { Lang } from './i18n';
 import { createMockBackend } from './mockBackend';
 
 export type TahapVps = 'baru' | 'sambung' | 'pasang' | 'amankan' | 'terkunci' | 'siap';
@@ -163,6 +164,22 @@ export function temaLokal(): Tema {
 export function simpanTemaLokal(tema: Tema): void {
   if (typeof localStorage !== 'undefined') {
     localStorage.setItem(KUNCI_TEMA, tema);
+  }
+}
+
+const KUNCI_BAHASA = 'zevrigo-node-bahasa';
+
+/** Bahasa antarmuka, disimpan di HP (bukan di backend); dipakai di kedua mode (desktop dan VPS). */
+export function bahasaLokal(): Lang {
+  if (typeof localStorage === 'undefined') {
+    return 'id';
+  }
+  return localStorage.getItem(KUNCI_BAHASA) === 'en' ? 'en' : 'id';
+}
+
+export function simpanBahasaLokal(bahasa: Lang): void {
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem(KUNCI_BAHASA, bahasa);
   }
 }
 

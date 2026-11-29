@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Plug } from 'lucide-react';
+import { TEKS } from '../../lib/i18n';
+import { useAppStore } from '../../lib/store';
 import { useVpsStore } from '../../lib/storeVps';
-import { TEKS } from '../../lib/teks';
 import { Button, Card } from '../ui';
 import { GalatVpsBox, Isian, Sedang } from './Formulir';
 
@@ -12,6 +13,8 @@ export function LayarSambung() {
   const galat = useVpsStore((s) => s.galat);
   const sambung = useVpsStore((s) => s.sambung);
   const batal = useVpsStore((s) => s.batal);
+  const bahasa = useAppStore((s) => s.bahasa);
+  const t = TEKS[bahasa];
   const [host, setHost] = useState(info?.host ?? '');
   const [port, setPort] = useState(String(info?.port ?? 22));
   const [pengguna, setPengguna] = useState(info?.pengguna ?? 'root');
@@ -25,9 +28,9 @@ export function LayarSambung() {
     <Card className="space-y-3">
       <div className="flex items-center gap-2">
         <Plug aria-hidden="true" className="w-4 h-4 text-slate-500" />
-        <h2 className="text-base font-semibold">{TEKS.vps.sambung.judul}</h2>
+        <h2 className="text-base font-semibold">{t.vps.sambung.judul}</h2>
       </div>
-      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{TEKS.vps.sambung.isi}</p>
+      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{t.vps.sambung.isi}</p>
       <form
         className="space-y-3"
         onSubmit={(e) => {
@@ -41,7 +44,7 @@ export function LayarSambung() {
           <Isian
             id="vps-host"
             className="col-span-2"
-            label={TEKS.vps.sambung.labelHost}
+            label={t.vps.sambung.labelHost}
             nilai={host}
             ubah={setHost}
             autoCapitalize="off"
@@ -52,7 +55,7 @@ export function LayarSambung() {
           />
           <Isian
             id="vps-port"
-            label={TEKS.vps.sambung.labelPort}
+            label={t.vps.sambung.labelPort}
             nilai={port}
             ubah={setPort}
             inputMode="numeric"
@@ -60,7 +63,7 @@ export function LayarSambung() {
         </div>
         <Isian
           id="vps-pengguna"
-          label={TEKS.vps.sambung.labelPengguna}
+          label={t.vps.sambung.labelPengguna}
           nilai={pengguna}
           ubah={setPengguna}
           autoCapitalize="off"
@@ -70,20 +73,20 @@ export function LayarSambung() {
         />
         <Isian
           id="vps-sandi"
-          label={TEKS.vps.sambung.labelSandi}
+          label={t.vps.sambung.labelSandi}
           type="password"
           autoComplete="current-password"
           nilai={sandi}
           ubah={setSandi}
         />
         <GalatVpsBox galat={galat} />
-        {sibuk === 'sambung' && <Sedang teks={TEKS.vps.sambung.sedang} />}
+        {sibuk === 'sambung' && <Sedang teks={t.vps.sambung.sedang} />}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="primary" size="lg" className="flex-1" disabled={!bisa}>
-            {TEKS.vps.sambung.tombol}
+            {t.vps.sambung.tombol}
           </Button>
           <Button variant="secondary" size="lg" disabled={sibuk !== null} onClick={() => void batal()}>
-            {TEKS.vps.sambung.batal}
+            {t.vps.sambung.batal}
           </Button>
         </div>
       </form>

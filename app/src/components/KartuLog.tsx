@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, Check, Copy, ExternalLink } from 'lucide-react';
 import { formatWaktu } from '../lib/format';
+import { TEKS, type Dict } from '../lib/i18n';
 import { type SaringLog, useAppStore } from '../lib/store';
-import { TEKS } from '../lib/teks';
 import { Button, Card } from './ui';
 
-const OPSI_SARING: Array<{ nilai: SaringLog; label: string }> = [
-  { nilai: 'semua', label: TEKS.log.saring.semua },
-  { nilai: 'node', label: TEKS.log.saring.node },
-  { nilai: 'penambang', label: TEKS.log.saring.penambang },
-];
+function opsiSaring(t: Dict): Array<{ nilai: SaringLog; label: string }> {
+  return [
+    { nilai: 'semua', label: t.log.saring.semua },
+    { nilai: 'node', label: t.log.saring.node },
+    { nilai: 'penambang', label: t.log.saring.penambang },
+  ];
+}
 
 export function KartuLog() {
   const log = useAppStore((s) => s.log);
@@ -17,6 +19,9 @@ export function KartuLog() {
   const ubahSaringLog = useAppStore((s) => s.ubahSaringLog);
   const salinTeks = useAppStore((s) => s.salinTeks);
   const bukaTautan = useAppStore((s) => s.bukaTautan);
+  const bahasa = useAppStore((s) => s.bahasa);
+  const t = TEKS[bahasa];
+  const opsiSaringLog = useMemo(() => opsiSaring(t), [t]);
 
   const wadahRef = useRef<HTMLDivElement | null>(null);
   const [diBawah, setDiBawah] = useState(true);
@@ -59,7 +64,7 @@ export function KartuLog() {
     const teks = logTersaring
       .map(
         (b) =>
-          `${formatWaktu(b.waktu)} [${TEKS.log.sumber[b.sumber]}] ${b.teks}`,
+          `${formatWaktu(b.waktu)} [${t.log.sumber[b.sumber]}] ${b.teks}`,
       )
       .join('\n');
     await salinTeks(teks);
@@ -72,14 +77,14 @@ export function KartuLog() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            {TEKS.log.judul}
+            {t.log.judul}
           </h2>
           <div
             role="group"
-            aria-label={TEKS.log.judul}
+            aria-label={t.log.judul}
             className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/90"
           >
-            {OPSI_SARING.map((opsi) => {
+            {opsiSaringLog.map((opsi) => {
               const aktif = saringLog === opsi.nilai;
               return (
                 <button
@@ -104,7 +109,7 @@ export function KartuLog() {
           {!diBawah && logTersaring.length > 0 && (
             <Button variant="ghost" size="sm" onClick={lompatKeBawah}>
               <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{TEKS.log.lompatKeBawah}</span>
+              <span>{t.log.lompatKeBawah}</span>
             </Button>
           )}
           <Button
@@ -118,7 +123,7 @@ export function KartuLog() {
             ) : (
               <Copy className="w-3.5 h-3.5" aria-hidden="true" />
             )}
-            <span>{tersalin ? TEKS.log.tersalin : TEKS.log.salinLog}</span>
+            <span>{tersalin ? t.log.tersalin : t.log.salinLog}</span>
           </Button>
           <Button
             variant="ghost"
@@ -127,7 +132,7 @@ export function KartuLog() {
               void bukaTautan('https://github.com/badakbesi/zevrigo-demo/issues')
             }
           >
-            <span>{TEKS.log.laporkanMasalah}</span>
+            <span>{t.log.laporkanMasalah}</span>
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
           </Button>
         </div>
@@ -137,12 +142,12 @@ export function KartuLog() {
         ref={wadahRef}
         onScroll={tanganiGulir}
         tabIndex={0}
-        aria-label={TEKS.log.judul}
+        aria-label={t.log.judul}
         className="h-36 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 overflow-y-auto font-mono text-xs tabular-nums leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
       >
         {logTersaring.length === 0 ? (
           <p className="text-slate-500 dark:text-slate-400 font-sans">
-            {TEKS.log.kosong}
+            {t.log.kosong}
           </p>
         ) : (
           <ul className="space-y-1">
@@ -159,7 +164,7 @@ export function KartuLog() {
                     {formatWaktu(baris.waktu)}
                   </span>
                   <span className="text-slate-500 dark:text-slate-400 shrink-0 w-16">
-                    [{TEKS.log.sumber[baris.sumber]}]
+                    [{t.log.sumber[baris.sumber]}]
                   </span>
                   <span className="break-words min-w-0">{baris.teks}</span>
                 </li>

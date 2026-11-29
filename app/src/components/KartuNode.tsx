@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { FolderOpen, Play, Square } from 'lucide-react';
 import type { StatusNode } from '../lib/backend';
 import { formatAngka } from '../lib/format';
+import { TEKS } from '../lib/i18n';
 import { useAppStore } from '../lib/store';
-import { TEKS } from '../lib/teks';
 import { Button, Card, ErrorBox, StatusDot } from './ui';
 
 function nadaStatusNode(status: StatusNode): 'slate' | 'amber' | 'emerald' | 'rose' {
@@ -31,12 +31,14 @@ export function KartuNode() {
   const bukaFolderData = useAppStore((s) => s.bukaFolderData);
   const salinTeks = useAppStore((s) => s.salinTeks);
   const modeVps = useAppStore((s) => s.mode === 'vps');
+  const bahasa = useAppStore((s) => s.bahasa);
+  const t = TEKS[bahasa];
 
   const [konfirmasiHentikan, setKonfirmasiHentikan] = useState(false);
 
   const nodeAktif = node.status !== 'mati' && node.status !== 'galat';
   const nada = nadaStatusNode(node.status);
-  const teksStatus = TEKS.node.status[node.status];
+  const teksStatus = t.node.status[node.status];
 
   const sedangMengejar =
     node.status === 'mengejar' &&
@@ -76,11 +78,11 @@ export function KartuNode() {
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            {TEKS.node.judul}
+            {t.node.judul}
           </h2>
           <div
             aria-live="polite"
-            aria-label={TEKS.node.labelStatus}
+            aria-label={t.node.labelStatus}
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200"
           >
             <StatusDot tone={nada} />
@@ -103,11 +105,11 @@ export function KartuNode() {
           <span>
             {sedangProsesNode
               ? nodeAktif
-                ? TEKS.node.sedangMenghentikan
-                : TEKS.node.sedangMenyalakan
+                ? t.node.sedangMenghentikan
+                : t.node.sedangMenyalakan
               : nodeAktif
-                ? TEKS.node.hentikan
-                : TEKS.node.nyalakan}
+                ? t.node.hentikan
+                : t.node.nyalakan}
           </span>
         </Button>
 
@@ -123,10 +125,10 @@ export function KartuNode() {
                 id="judul-konfirmasi-node"
                 className="text-sm font-semibold text-amber-950 dark:text-amber-100"
               >
-                {TEKS.node.konfirmasiHentikanJudul}
+                {t.node.konfirmasiHentikanJudul}
               </p>
               <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
-                {TEKS.node.konfirmasiHentikanIsi}
+                {t.node.konfirmasiHentikanIsi}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -135,14 +137,14 @@ export function KartuNode() {
                 size="sm"
                 onClick={() => void konfirmasiYa()}
               >
-                {TEKS.node.konfirmasiYa}
+                {t.node.konfirmasiYa}
               </Button>
               <Button
                 variant="secondary"
                 size="sm"
                 onClick={() => setKonfirmasiHentikan(false)}
               >
-                {TEKS.node.konfirmasiBatal}
+                {t.node.konfirmasiBatal}
               </Button>
             </div>
           </div>
@@ -152,7 +154,7 @@ export function KartuNode() {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 tabular-nums">
               <span>
-                {TEKS.node.kemajuanSinkron(
+                {t.node.kemajuanSinkron(
                   formatAngka(node.tinggiLokal),
                   formatAngka(node.tinggiJaringan),
                 )}
@@ -164,7 +166,7 @@ export function KartuNode() {
               aria-valuemin={0}
               aria-valuemax={node.tinggiJaringan ?? 100}
               aria-valuenow={node.tinggiLokal ?? 0}
-              aria-label={TEKS.node.status.mengejar}
+              aria-label={t.node.status.mengejar}
               className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"
             >
               <div
@@ -178,7 +180,7 @@ export function KartuNode() {
         <dl className="grid grid-cols-3 gap-3 pt-1 border-t border-slate-100 dark:border-slate-800/80">
           <div className="pt-2">
             <dt className="text-xs text-slate-500 dark:text-slate-400">
-              {TEKS.node.tinggiLokal}
+              {t.node.tinggiLokal}
             </dt>
             <dd className="mt-0.5 text-base font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">
               {formatAngka(node.tinggiLokal)}
@@ -186,7 +188,7 @@ export function KartuNode() {
           </div>
           <div className="pt-2">
             <dt className="text-xs text-slate-500 dark:text-slate-400">
-              {TEKS.node.tinggiJaringan}
+              {t.node.tinggiJaringan}
             </dt>
             <dd className="mt-0.5 text-base font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">
               {formatAngka(node.tinggiJaringan)}
@@ -194,7 +196,7 @@ export function KartuNode() {
           </div>
           <div className="pt-2">
             <dt className="text-xs text-slate-500 dark:text-slate-400">
-              {TEKS.node.rekanTersambung}
+              {t.node.rekanTersambung}
             </dt>
             <dd className="mt-0.5 text-base font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">
               {formatAngka(node.rekan)}
@@ -205,7 +207,7 @@ export function KartuNode() {
         {!modeVps && (
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5">
             <span className="block text-xs text-slate-500 dark:text-slate-400">
-              {TEKS.node.folderData}
+              {t.node.folderData}
             </span>
             <div className="flex items-center justify-between gap-2">
               <span
@@ -220,7 +222,7 @@ export function KartuNode() {
                 onClick={() => void bukaFolderData()}
               >
                 <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{TEKS.node.bukaFolder}</span>
+                <span>{t.node.bukaFolder}</span>
               </Button>
             </div>
           </div>
@@ -236,7 +238,7 @@ export function KartuNode() {
       </div>
 
       <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed pt-2 border-t border-slate-100 dark:border-slate-800/80">
-        {modeVps ? TEKS.node.bantuanVps : TEKS.node.bantuan}
+        {modeVps ? t.node.bantuanVps : t.node.bantuan}
       </p>
     </Card>
   );

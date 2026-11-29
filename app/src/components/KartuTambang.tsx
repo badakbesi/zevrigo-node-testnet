@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   CheckCircle2,
   ClipboardPaste,
@@ -14,19 +14,21 @@ import {
   formatWaktu,
   singkatIdBlok,
 } from '../lib/format';
+import { TEKS, type Dict } from '../lib/i18n';
 import { useAppStore } from '../lib/store';
-import { TEKS } from '../lib/teks';
 import { Button, Card, ErrorBox, StatusDot } from './ui';
 
-const PILIHAN_JEDA: Array<{ nilai: 60 | 120 | 300; label: string; catatan?: string }> = [
-  { nilai: 60, label: TEKS.tambang.opsiJeda.satuMenit },
-  {
-    nilai: 120,
-    label: TEKS.tambang.opsiJeda.duaMenit,
-    catatan: TEKS.tambang.opsiJeda.duaMenitRekomendasi,
-  },
-  { nilai: 300, label: TEKS.tambang.opsiJeda.limaMenit },
-];
+function pilihanJeda(t: Dict): Array<{ nilai: 60 | 120 | 300; label: string; catatan?: string }> {
+  return [
+    { nilai: 60, label: t.tambang.opsiJeda.satuMenit },
+    {
+      nilai: 120,
+      label: t.tambang.opsiJeda.duaMenit,
+      catatan: t.tambang.opsiJeda.duaMenitRekomendasi,
+    },
+    { nilai: 300, label: t.tambang.opsiJeda.limaMenit },
+  ];
+}
 
 function nadaStatusTambang(status: StatusTambang): 'slate' | 'amber' | 'emerald' {
   switch (status) {
@@ -54,6 +56,9 @@ export function KartuTambang() {
   const berhentiTambang = useAppStore((s) => s.berhentiTambang);
   const bukaTautan = useAppStore((s) => s.bukaTautan);
   const salinTeks = useAppStore((s) => s.salinTeks);
+  const bahasa = useAppStore((s) => s.bahasa);
+  const t = TEKS[bahasa];
+  const PILIHAN_JEDA = useMemo(() => pilihanJeda(t), [t]);
 
   const [peringatanTempel, setPeringatanTempel] = useState<string | null>(null);
 
@@ -65,25 +70,25 @@ export function KartuTambang() {
   let alasanNonaktif: string | null = null;
   if (!sedangJalan && !bolehMulai) {
     if (!nodeSinkron && !alamatSah) {
-      alasanNonaktif = TEKS.tambang.alasanNonaktif.nodeDanAlamat;
+      alasanNonaktif = t.tambang.alasanNonaktif.nodeDanAlamat;
     } else if (!nodeSinkron) {
-      alasanNonaktif = TEKS.tambang.alasanNonaktif.nodeBelumSinkron;
+      alasanNonaktif = t.tambang.alasanNonaktif.nodeBelumSinkron;
     } else if (!alamatSah) {
-      alasanNonaktif = TEKS.tambang.alasanNonaktif.alamatBelumSah;
+      alasanNonaktif = t.tambang.alasanNonaktif.alamatBelumSah;
     }
   }
 
   async function tanganiTempel(): Promise<void> {
     setPeringatanTempel(null);
     if (typeof navigator === 'undefined' || !navigator.clipboard?.readText) {
-      setPeringatanTempel(TEKS.tambang.gagalTempel);
+      setPeringatanTempel(t.tambang.gagalTempel);
       return;
     }
     try {
       const isi = await navigator.clipboard.readText();
       await ubahAlamatHadiah(isi.trim());
     } catch {
-      setPeringatanTempel(TEKS.tambang.gagalTempel);
+      setPeringatanTempel(t.tambang.gagalTempel);
     }
   }
 
@@ -92,36 +97,36 @@ export function KartuTambang() {
     teks: string;
   } {
     if (sedangPeriksaAlamat) {
-      return { jenis: 'memeriksa', teks: TEKS.tambang.statusAlamat.memeriksa };
+      return { jenis: 'memeriksa', teks: t.tambang.statusAlamat.memeriksa };
     }
     if (hasilAlamat.sah) {
-      return { jenis: 'sah', teks: TEKS.tambang.statusAlamat.sah };
+      return { jenis: 'sah', teks: t.tambang.statusAlamat.sah };
     }
     if (hasilAlamat.alasan === 'jaringan-lain') {
-      return { jenis: 'galat', teks: TEKS.tambang.statusAlamat.jaringanLain };
+      return { jenis: 'galat', teks: t.tambang.statusAlamat.jaringanLain };
     }
     if (hasilAlamat.alasan === 'format') {
-      return { jenis: 'galat', teks: TEKS.tambang.statusAlamat.format };
+      return { jenis: 'galat', teks: t.tambang.statusAlamat.format };
     }
-    return { jenis: 'kosong', teks: TEKS.tambang.statusAlamat.kosong };
+    return { jenis: 'kosong', teks: t.tambang.statusAlamat.kosong };
   }
 
   const infoValidasi = teksValidasiAlamat();
   const teksStatus =
     tambang.status === 'menunggu'
-      ? `${TEKS.tambang.status.menunggu} (${formatHitungMundur(tambang.sisaJedaDetik)})`
-      : TEKS.tambang.status[tambang.status];
+      ? `${t.tambang.status.menunggu} (${formatHitungMundur(tambang.sisaJedaDetik)})`
+      : t.tambang.status[tambang.status];
 
   return (
     <Card className="flex flex-col justify-between gap-3">
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            {TEKS.tambang.judul}
+            {t.tambang.judul}
           </h2>
           <div
             aria-live="polite"
-            aria-label={TEKS.tambang.labelStatus}
+            aria-label={t.tambang.labelStatus}
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 tabular-nums"
           >
             <StatusDot tone={nadaStatusTambang(tambang.status)} />
@@ -134,7 +139,7 @@ export function KartuTambang() {
             htmlFor="alamat-hadiah"
             className="block text-xs font-medium text-slate-700 dark:text-slate-300"
           >
-            {TEKS.tambang.labelAlamat}
+            {t.tambang.labelAlamat}
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -146,7 +151,7 @@ export function KartuTambang() {
                 setPeringatanTempel(null);
                 void ubahAlamatHadiah(e.target.value);
               }}
-              placeholder={TEKS.tambang.placeholderAlamat}
+              placeholder={t.tambang.placeholderAlamat}
               spellCheck={false}
               autoComplete="off"
               className="w-full min-w-0 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-mono text-slate-900 dark:text-slate-100 placeholder:text-[11px] placeholder:text-slate-400 dark:placeholder:text-slate-500 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-500"
@@ -159,7 +164,7 @@ export function KartuTambang() {
               className="py-2"
             >
               <ClipboardPaste className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{TEKS.tambang.tombolTempel}</span>
+              <span>{t.tambang.tombolTempel}</span>
             </Button>
           </div>
 
@@ -204,7 +209,7 @@ export function KartuTambang() {
 
         <fieldset className="space-y-1.5" disabled={sedangJalan}>
           <legend className="text-xs font-medium text-slate-700 dark:text-slate-300">
-            {TEKS.tambang.labelJeda}
+            {t.tambang.labelJeda}
           </legend>
           <div className="grid grid-cols-3 gap-2">
             {PILIHAN_JEDA.map((opsi) => {
@@ -250,7 +255,7 @@ export function KartuTambang() {
               onClick={() => void berhentiTambang()}
             >
               <Square className="w-4 h-4" aria-hidden="true" />
-              <span>{TEKS.tambang.berhenti}</span>
+              <span>{t.tambang.berhenti}</span>
             </Button>
           ) : (
             <Button
@@ -261,7 +266,7 @@ export function KartuTambang() {
               onClick={() => void mulaiTambang()}
             >
               <Hammer className="w-4 h-4" aria-hidden="true" />
-              <span>{TEKS.tambang.mulai}</span>
+              <span>{t.tambang.mulai}</span>
             </Button>
           )}
 
@@ -275,7 +280,7 @@ export function KartuTambang() {
         <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-500 dark:text-slate-400">
-              {TEKS.tambang.blokSesiIni}
+              {t.tambang.blokSesiIni}
             </span>
             <span className="font-mono font-semibold tabular-nums text-sm text-slate-900 dark:text-slate-100">
               {formatAngka(tambang.blokSesiIni)}
@@ -284,11 +289,11 @@ export function KartuTambang() {
 
           <div className="space-y-1.5">
             <h3 className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              {TEKS.tambang.daftarBlokJudul}
+              {t.tambang.daftarBlokJudul}
             </h3>
             {tambang.blokTerakhir.length === 0 ? (
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {TEKS.tambang.belumAdaBlok}
+                {t.tambang.belumAdaBlok}
               </p>
             ) : (
               <ul className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50/60 dark:bg-slate-950/50">
@@ -299,7 +304,7 @@ export function KartuTambang() {
                   >
                     <div className="flex items-center gap-2.5 min-w-0 font-mono tabular-nums">
                       <span className="font-semibold text-slate-900 dark:text-slate-100">
-                        {TEKS.tambang.tinggiBlokPrefix}
+                        {t.tambang.tinggiBlokPrefix}
                         {formatAngka(blok.tinggi)}
                       </span>
                       <span className="text-slate-500 dark:text-slate-400">
@@ -318,7 +323,7 @@ export function KartuTambang() {
                       }
                       className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-300 font-medium whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 rounded"
                     >
-                      <span>{TEKS.tambang.lihatDiExplorer}</span>
+                      <span>{t.tambang.lihatDiExplorer}</span>
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
                     </button>
                   </li>
@@ -338,7 +343,7 @@ export function KartuTambang() {
       </div>
 
       <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed pt-2 border-t border-slate-100 dark:border-slate-800/80">
-        {TEKS.tambang.catatanHadiah}
+        {t.tambang.catatanHadiah}
       </p>
     </Card>
   );

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { TEKS } from './teks';
+import { TEKS } from './i18n';
+import { useAppStore } from './store';
 import {
   ambilVpsApi,
   keGalat,
@@ -107,7 +108,7 @@ export const useVpsStore = create<VpsState>((set, get) => {
 
     async buatSandi(sandi: string, ulang: string) {
       if (sandi !== ulang) {
-        set({ galat: { kode: 'masukan', pesan: TEKS.vps.sandiBeda } });
+        set({ galat: { kode: 'masukan', pesan: TEKS[useAppStore.getState().bahasa].vps.sandiBeda } });
         return;
       }
       await jalankan('sandi', () => api().buatSandi(sandi));
@@ -181,7 +182,7 @@ export const useVpsStore = create<VpsState>((set, get) => {
     async gantiToken() {
       await jalankan('kendali', async () => {
         await api().gantiToken();
-        set({ pesan: TEKS.vps.pemeliharaan.tokenDiganti });
+        set({ pesan: TEKS[useAppStore.getState().bahasa].vps.pemeliharaan.tokenDiganti });
         return null;
       });
     },

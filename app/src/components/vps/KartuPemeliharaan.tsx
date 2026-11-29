@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Wrench } from 'lucide-react';
+import { TEKS } from '../../lib/i18n';
+import { useAppStore } from '../../lib/store';
 import { useVpsStore } from '../../lib/storeVps';
-import { TEKS } from '../../lib/teks';
 import { persenKuota } from '../../lib/vps';
 import { Button, Card } from '../ui';
 import { Isian, Konfirmasi } from './Formulir';
@@ -18,6 +19,8 @@ export function KartuPemeliharaan() {
   const kendali = useVpsStore((s) => s.kendali);
   const gantiToken = useVpsStore((s) => s.gantiToken);
   const copot = useVpsStore((s) => s.copot);
+  const bahasa = useAppStore((s) => s.bahasa);
+  const t = TEKS[bahasa];
   const [konfirmasi, setKonfirmasi] = useState<JenisKonfirmasi>(null);
   const [hapusData, setHapusData] = useState(false);
   const [cpu, setCpu] = useState<number | null>(null);
@@ -35,39 +38,39 @@ export function KartuPemeliharaan() {
     <Card className="space-y-4">
       <div className="flex items-center gap-2">
         <Wrench aria-hidden="true" className="w-4 h-4 text-slate-500" />
-        <h2 className="text-base font-semibold">{TEKS.vps.pemeliharaan.judul}</h2>
+        <h2 className="text-base font-semibold">{t.vps.pemeliharaan.judul}</h2>
       </div>
 
       <section className="space-y-2">
-        <h3 className="text-sm font-medium">{TEKS.vps.pemeliharaan.perbarui}</h3>
+        <h3 className="text-sm font-medium">{t.vps.pemeliharaan.perbarui}</h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          {TEKS.vps.pemeliharaan.perbaruiIsi(sha)}
+          {t.vps.pemeliharaan.perbaruiIsi(sha)}
         </p>
         {konfirmasi === 'perbarui' ? (
           <Konfirmasi
             id="judul-perbarui"
-            judul={TEKS.vps.pemeliharaan.perbaruiJudul}
-            isi={TEKS.vps.pemeliharaan.perbaruiIsi(sha)}
+            judul={t.vps.pemeliharaan.perbaruiJudul}
+            isi={t.vps.pemeliharaan.perbaruiIsi(sha)}
             sibuk={nonaktif}
             onYa={() => {
               setKonfirmasi(null);
-              void kendali({ jenis: 'perbarui' }, TEKS.vps.pemeliharaan.perbaruiBerhasil);
+              void kendali({ jenis: 'perbarui' }, t.vps.pemeliharaan.perbaruiBerhasil);
             }}
             onBatal={() => setKonfirmasi(null)}
           />
         ) : (
           <Button size="sm" variant="secondary" disabled={nonaktif} onClick={() => setKonfirmasi('perbarui')}>
-            {TEKS.vps.pemeliharaan.perbarui}
+            {t.vps.pemeliharaan.perbarui}
           </Button>
         )}
       </section>
 
       <section className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-        <h3 className="text-sm font-medium">{TEKS.vps.pemeliharaan.batasCpu}</h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400">{TEKS.vps.pemeliharaan.batasCpuIsi}</p>
+        <h3 className="text-sm font-medium">{t.vps.pemeliharaan.batasCpu}</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{t.vps.pemeliharaan.batasCpuIsi}</p>
         <div className="flex items-center gap-2">
           <label htmlFor="batas-cpu" className="sr-only">
-            {TEKS.vps.pemeliharaan.batasCpu}
+            {t.vps.pemeliharaan.batasCpu}
           </label>
           <select
             id="batas-cpu"
@@ -88,23 +91,23 @@ export function KartuPemeliharaan() {
             onClick={() =>
               void kendali(
                 { jenis: 'batas_cpu', persen: cpuPilih },
-                TEKS.vps.pemeliharaan.batasCpuBerhasil(cpuPilih),
+                t.vps.pemeliharaan.batasCpuBerhasil(cpuPilih),
               ).then(() => setCpu(null))
             }
           >
-            {TEKS.vps.pemeliharaan.simpan}
+            {t.vps.pemeliharaan.simpan}
           </Button>
         </div>
       </section>
 
       <section className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-        <h3 className="text-sm font-medium">{TEKS.vps.pemeliharaan.nodePublik}</h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{TEKS.vps.pemeliharaan.nodePublikIsi}</p>
+        <h3 className="text-sm font-medium">{t.vps.pemeliharaan.nodePublik}</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{t.vps.pemeliharaan.nodePublikIsi}</p>
         <div className="grid grid-cols-3 gap-2">
           <Isian
             id="ip-publik"
             className="col-span-2"
-            label={TEKS.vps.pemeliharaan.labelIp}
+            label={t.vps.pemeliharaan.labelIp}
             nilai={ip}
             ubah={setIp}
             inputMode="decimal"
@@ -115,7 +118,7 @@ export function KartuPemeliharaan() {
           />
           <Isian
             id="port-p2p"
-            label={TEKS.vps.pemeliharaan.labelPortP2p}
+            label={t.vps.pemeliharaan.labelPortP2p}
             nilai={portP2p}
             ubah={setPortP2p}
             inputMode="numeric"
@@ -129,28 +132,28 @@ export function KartuPemeliharaan() {
             onClick={() =>
               void kendali(
                 { jenis: 'node_publik_nyala', ip: ip.trim(), port: portAngka },
-                TEKS.vps.pemeliharaan.nodePublikBerhasil,
+                t.vps.pemeliharaan.nodePublikBerhasil,
               )
             }
           >
-            {TEKS.vps.pemeliharaan.nyalakan}
+            {t.vps.pemeliharaan.nyalakan}
           </Button>
           <Button
             size="sm"
             variant="secondary"
             disabled={nonaktif || !status?.nodePublik}
-            onClick={() => void kendali({ jenis: 'node_publik_mati' }, TEKS.vps.pemeliharaan.nodePublikBerhasil)}
+            onClick={() => void kendali({ jenis: 'node_publik_mati' }, t.vps.pemeliharaan.nodePublikBerhasil)}
           >
-            {TEKS.vps.pemeliharaan.matikan}
+            {t.vps.pemeliharaan.matikan}
           </Button>
         </div>
       </section>
 
       <section className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-        <h3 className="text-sm font-medium">{TEKS.vps.pemeliharaan.gantiToken}</h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400">{TEKS.vps.pemeliharaan.gantiTokenIsi}</p>
+        <h3 className="text-sm font-medium">{t.vps.pemeliharaan.gantiToken}</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{t.vps.pemeliharaan.gantiTokenIsi}</p>
         <Button size="sm" variant="secondary" disabled={nonaktif} onClick={() => void gantiToken()}>
-          {TEKS.vps.pemeliharaan.gantiToken}
+          {t.vps.pemeliharaan.gantiToken}
         </Button>
       </section>
 
@@ -158,8 +161,8 @@ export function KartuPemeliharaan() {
         {konfirmasi === 'copot' ? (
           <Konfirmasi
             id="judul-copot"
-            judul={TEKS.vps.pemeliharaan.copotJudul}
-            isi={TEKS.vps.pemeliharaan.copotIsi}
+            judul={t.vps.pemeliharaan.copotJudul}
+            isi={t.vps.pemeliharaan.copotIsi}
             bahaya
             sibuk={nonaktif}
             onYa={() => {
@@ -170,12 +173,12 @@ export function KartuPemeliharaan() {
           >
             <label className="flex items-center gap-2 text-xs text-amber-950 dark:text-amber-100">
               <input type="checkbox" checked={hapusData} onChange={(e) => setHapusData(e.target.checked)} />
-              <span>{TEKS.vps.pemeliharaan.copotHapusData}</span>
+              <span>{t.vps.pemeliharaan.copotHapusData}</span>
             </label>
           </Konfirmasi>
         ) : (
           <Button size="sm" variant="danger" disabled={nonaktif} onClick={() => setKonfirmasi('copot')}>
-            {TEKS.vps.pemeliharaan.copot}
+            {t.vps.pemeliharaan.copot}
           </Button>
         )}
       </section>
