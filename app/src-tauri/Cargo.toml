@@ -1,5 +1,5 @@
 # Aplikasi Zevrigo Node untuk Windows dan Linux (RENCANA_T16, DEC-44; pencipta 24 November 2026). Workspace Cargo sendiri dengan
-# Cargo.lock sendiri, terpisah dari program zevrigo-demo di akar repo: Cargo.lock akar, paket Docker, dan CI demo tidak berubah.
+# Cargo.lock sendiri, terpisah dari program zevrigo-regtest di akar repo: Cargo.lock akar, paket Docker, dan CI demo tidak berubah.
 # Aturan lint dan toolchain (rust-toolchain.toml akar) sama dengan repo ini. Cargo.lock aplikasi ini adalah bagian dari Cargo.lock
 # wallet MOD-15 (diperiksa skrip gerbang Q194, Q196a).
 [package]
@@ -31,7 +31,7 @@ tauri.workspace = true
 tauri-plugin-opener.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-# Mesin node + penambang (DEC-45, Q196a): crate zevrigo-demo/mesin, dipakai juga mode `pengendali` zevrigo-demo. Membawa
+# Mesin node + penambang (DEC-45, Q196a): crate zevrigo-regtest/mesin, dipakai juga mode `pengendali` zevrigo-regtest. Membawa
 # MOD-08 (tinggi chain lokal dan gerbang publik) dan MOD-09 (alamat hadiah); tanpa kunci rahasia.
 zevrigo-node-mesin.workspace = true
 # Klien VPS untuk aplikasi Android (DEC-46, RENCANA_T17 bagian 13, Q199a): fitur `vps`, mati secara bawaan sehingga program
@@ -90,7 +90,7 @@ cast_precision_loss = "deny"
 imprecise_flops = "deny"
 suboptimal_flops = "deny"
 
-# Akar workspace sendiri (tidak ikut workspace program zevrigo-demo di akar repo).
+# Akar workspace sendiri (tidak ikut workspace program zevrigo-regtest di akar repo).
 [workspace]
 resolver = "3"
 
@@ -103,7 +103,7 @@ tauri-build = { version = "=2.7.2" }
 tauri-plugin-opener = { version = "=2.7.3" }
 serde = { version = "1.0.229", default-features = false, features = ["std", "derive"] }
 serde_json = { version = "1.0.154", default-features = false, features = ["std"] }
-# Mesin di repo ini (folder zevrigo-demo/mesin); crate inti di dalamnya dari repo `zevrigo` di folder sebelah (AGENDA P3).
+# Mesin di repo ini (folder zevrigo-regtest/mesin); crate inti di dalamnya dari repo `zevrigo` di folder sebelah (AGENDA P3).
 zevrigo-node-mesin = { path = "../../mesin" }
 # Crate inti di repo `zevrigo` folder sebelah, jalur sama dengan mesin (satu paket di Cargo.lock).
 zevrigo-wallet-core = { path = "../../../zevrigo/crates/wallet-core" }

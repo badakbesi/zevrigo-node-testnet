@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # vps-resmi-pasang.sh - memasang susunan VPS resmi (TSK-M76, DEC-47) ke SATU VPS resmi Zevrigo. Susunannya sama di setiap VPS:
 # compose.yaml + compose.publik.yaml dari repo ini, profile demo, pilihan per VPS hanya di ~/zevrigo-regtest/susunan/.env.
-# Dijalankan dari repo zevrigo-demo di komputer pencipta (WSL), kunci SSH VPS sudah dimuat ke ssh-agent:
+# Dijalankan dari repo zevrigo-regtest di komputer pencipta (WSL), kunci SSH VPS sudah dimuat ke ssh-agent:
 #   bash scripts/vps-resmi-pasang.sh <alias-ssh>          contoh: bash scripts/vps-resmi-pasang.sh zevrigo-eu
 # Syarat di VPS: ~/zevrigo-regtest/susunan/.env (contoh scripts/vps-resmi.env.contoh), ~/zevrigo-regtest/rahasia/tunnel.env (token tunnel, izin 600), dan image
 # zevrigo:regtest dengan ID yang sama dengan PC (dikirim dulu dengan docker save/load). Langkah:

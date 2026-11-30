@@ -1,7 +1,7 @@
-# AGENTS.md: Zevrigo Demo (MOD-18)
+# AGENTS.md: Zevrigo Regtest (MOD-18)
 
 Layanan jaringan demo regtest: gerbang RPC aman (`rpc`), faucet (`faucet`), alat upacara genesis (`upacara`), penyaji situs
-statis (`web`), dan pendaftaran (`daftar`, belum). Crate `zevrigo-demo` di akar repo. Bergantung pada MOD-01, 02, 08, 09
+statis (`web`), dan pendaftaran (`daftar`, belum). Crate `zevrigo-regtest` di akar repo. Bergantung pada MOD-01, 02, 08, 09
 dari repo inti (DEC-36). Hanya regtest.
 
 ## Hubungan dengan repo inti

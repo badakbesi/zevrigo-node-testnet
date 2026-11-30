@@ -8,7 +8,7 @@ export LC_ALL=C PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bi
 exec < /dev/null
 SENDIRI=$0
 trap 'rm -f "$SENDIRI"' EXIT
-RILIS=https://github.com/badakbesi/zevrigo-demo/releases/download/demo-zevrigo-vps
+RILIS=https://github.com/badakbesi/zevrigo-regtest/releases/download/demo-zevrigo-vps
 PAKET=demo-zevrigo-vps-linux-x86_64.tar.gz
 TSHA=${1:-}
 PSHA=${2:-}

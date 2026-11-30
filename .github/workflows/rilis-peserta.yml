@@ -2,7 +2,7 @@
 # `peserta-demo-zevrigo.sh` / `.cmd`, miner dengan jeda bawaan 120 detik, README + skrip awal).
 # Jalan saat pencipta mem-push tag `peserta-demo-zevrigo` (build, uji, rilis draf), saat main berubah di workflow ini atau di
 # folder paket/ (build dan uji saja, sebagai uji sebelum tag), atau manual (workflow_dispatch: hanya artefak).
-# Isi paket: zevrigo-node, zevrigo-miner, zevrigo-cli (repo inti) dan zevrigo-demo (repo ini), README.md dan skrip awal dari
+# Isi paket: zevrigo-node, zevrigo-miner, zevrigo-cli (repo inti) dan zevrigo-regtest (repo ini), README.md dan skrip awal dari
 # folder paket/, LICENSE-MIT, LICENSE-APACHE. Linux x86_64 .tar.gz (ubuntu-22.04, glibc 2.35) dan Windows x64 .zip
 # (windows-latest, MSVC). Setiap sistem diuji: program menjawab --version, lalu node baru dengan --seed-resmi tersambung ke
 # seed jaringan demo dan mendapat blok. Lalu rilis DRAF berisi kedua arsip dan SHA256SUMS.txt; pencipta memeriksa draf lalu
@@ -43,7 +43,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          path: zevrigo-demo
+          path: zevrigo-regtest
           persist-credentials: false
 
       - name: Checkout repo inti (crate dan program zevrigo-*)
@@ -62,7 +62,7 @@ jobs:
       - name: Toolchain Rust (rust-toolchain.toml kedua repo)
         run: |
           (cd zevrigo && rustup toolchain install && rustc --version)
-          (cd zevrigo-demo && rustup toolchain install && rustc --version)
+          (cd zevrigo-regtest && rustup toolchain install && rustc --version)
 
       - name: Pustaka sistem (RandomX dibangun cmake + g++)
         run: |
@@ -73,18 +73,18 @@ jobs:
         working-directory: zevrigo
         run: cargo build --release --locked -p zevrigo-node -p zevrigo-miner -p zevrigo-cli
 
-      - name: Build zevrigo-demo (Cargo.lock tetap)
-        working-directory: zevrigo-demo
-        run: cargo build --release --locked --bin zevrigo-demo
+      - name: Build zevrigo-regtest (Cargo.lock tetap)
+        working-directory: zevrigo-regtest
+        run: cargo build --release --locked --bin zevrigo-regtest
 
       - name: Susun paket
         run: |
           set -euo pipefail
           D="out/$PAKET"; mkdir -p "$D"
           for b in zevrigo-node zevrigo-miner zevrigo-cli; do install -m 755 "zevrigo/target/release/$b" "$D/"; done
-          install -m 755 zevrigo-demo/target/release/zevrigo-demo "$D/"
-          install -m 755 "zevrigo-demo/paket/$PAKET.sh" "$D/"
-          install -m 644 zevrigo-demo/paket/README.md zevrigo-demo/LICENSE-MIT zevrigo-demo/LICENSE-APACHE "$D/"
+          install -m 755 zevrigo-regtest/target/release/zevrigo-regtest "$D/"
+          install -m 755 "zevrigo-regtest/paket/$PAKET.sh" "$D/"
+          install -m 644 zevrigo-regtest/paket/README.md zevrigo-regtest/LICENSE-MIT zevrigo-regtest/LICENSE-APACHE "$D/"
           strip "$D"/zevrigo-*
           bash -n "$D/$PAKET.sh"
           ls -l "$D"
@@ -93,7 +93,7 @@ jobs:
         working-directory: out/peserta-demo-zevrigo
         run: |
           set -euo pipefail
-          for b in zevrigo-node zevrigo-miner zevrigo-cli zevrigo-demo; do ./$b --version; done
+          for b in zevrigo-node zevrigo-miner zevrigo-cli zevrigo-regtest; do ./$b --version; done
           ./zevrigo-node --help | grep -q -- '--seed-resmi'
           ./zevrigo-miner --help | grep -q -- '--blocks'
           G=$(for b in zevrigo-*; do objdump -T "$b" | grep -o 'GLIBC_[0-9.]*'; done | sort -uV | tail -n 1)
@@ -146,7 +146,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          path: zevrigo-demo
+          path: zevrigo-regtest
           persist-credentials: false
 
       - name: Checkout repo inti (crate dan program zevrigo-*)
@@ -165,35 +165,35 @@ jobs:
       - name: Toolchain Rust (rust-toolchain.toml kedua repo)
         run: |
           Push-Location zevrigo; rustup toolchain install; rustc --version; Pop-Location
-          Push-Location zevrigo-demo; rustup toolchain install; rustc --version; Pop-Location
+          Push-Location zevrigo-regtest; rustup toolchain install; rustc --version; Pop-Location
           cmake --version
 
       - name: Build node, miner, CLI (repo inti, Cargo.lock tetap; RandomX lewat cmake + MSVC)
         working-directory: zevrigo
         run: cargo build --release --locked -p zevrigo-node -p zevrigo-miner -p zevrigo-cli
 
-      - name: Build zevrigo-demo (Cargo.lock tetap)
-        working-directory: zevrigo-demo
-        run: cargo build --release --locked --bin zevrigo-demo
+      - name: Build zevrigo-regtest (Cargo.lock tetap)
+        working-directory: zevrigo-regtest
+        run: cargo build --release --locked --bin zevrigo-regtest
 
       - name: Susun paket
         run: |
           $D = Join-Path out $env:PAKET
           New-Item -ItemType Directory -Force -Path $D | Out-Null
           foreach ($b in 'zevrigo-node', 'zevrigo-miner', 'zevrigo-cli') { Copy-Item "zevrigo/target/release/$b.exe" $D }
-          Copy-Item zevrigo-demo/target/release/zevrigo-demo.exe $D
+          Copy-Item zevrigo-regtest/target/release/zevrigo-regtest.exe $D
           # Skrip .cmd wajib baris CRLF dan ASCII (label dan goto cmd.exe).
-          $cmd = Get-Content -Raw "zevrigo-demo/paket/$env:PAKET.cmd"
+          $cmd = Get-Content -Raw "zevrigo-regtest/paket/$env:PAKET.cmd"
           if ($cmd -match '[^\x00-\x7F]') { Write-Error 'skrip .cmd bukan ASCII'; exit 1 }
           $cmd = ($cmd -replace "`r`n", "`n") -replace "`n", "`r`n"
           [System.IO.File]::WriteAllText((Join-Path $D "$env:PAKET.cmd"), $cmd, [System.Text.Encoding]::ASCII)
-          foreach ($f in 'paket/README.md', 'LICENSE-MIT', 'LICENSE-APACHE') { Copy-Item "zevrigo-demo/$f" $D }
+          foreach ($f in 'paket/README.md', 'LICENSE-MIT', 'LICENSE-APACHE') { Copy-Item "zevrigo-regtest/$f" $D }
           Get-ChildItem $D | Format-Table Name, Length
 
       - name: Uji program
         working-directory: out/peserta-demo-zevrigo
         run: |
-          foreach ($b in 'zevrigo-node', 'zevrigo-miner', 'zevrigo-cli', 'zevrigo-demo') {
+          foreach ($b in 'zevrigo-node', 'zevrigo-miner', 'zevrigo-cli', 'zevrigo-regtest') {
             & ".\$b.exe" --version
             if ($LASTEXITCODE -ne 0) { Write-Error "$b --version gagal ($LASTEXITCODE)"; exit 1 }
           }

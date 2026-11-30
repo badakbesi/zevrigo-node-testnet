@@ -509,7 +509,7 @@ export function createMockVpsApi(): VpsApi {
     async status() {
       wajibTerbuka();
       return {
-        versi: 'demo-zevrigo-vps zevrigo-demo e48926b (tiruan)',
+        versi: 'demo-zevrigo-vps zevrigo-regtest e48926b (tiruan)',
         layanan: 'active',
         aktifSejak: '',
         cpu: 1,

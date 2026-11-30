@@ -2,7 +2,7 @@
 # `demo-zevrigo-vps`, pengguna `demo-zevrigo`, layanan `demo-zevrigo-node`, skrip `demo-zevrigo-kendali`).
 # Jalan saat main berubah di vps/, mesin/, src/pengendali/, atau workflow ini (build + uji pasang sebagai layanan systemd, tanpa
 # rilis), manual (workflow_dispatch), atau saat pencipta mem-push tag `demo-zevrigo-vps` (build + uji + rilis DRAF).
-# Isi paket (folder demo-zevrigo-vps/): zevrigo-node, zevrigo-miner, zevrigo-cli (repo inti), zevrigo-demo (mode pengendali),
+# Isi paket (folder demo-zevrigo-vps/): zevrigo-node, zevrigo-miner, zevrigo-cli (repo inti), zevrigo-regtest (mode pengendali),
 # demo-zevrigo-kendali, demo-zevrigo-node.service, README.md, VERSI, LICENSE-MIT, LICENSE-APACHE. Linux x86_64 (ubuntu-22.04,
 # glibc 2.35). Uji: paket dipasang di runner Ubuntu 22.04 dengan systemd sungguhan (pengguna runner = pengguna SSH), node
 # sinkron dengan seed demo, menambang ke alamat uji tanpa kunci, saldo, penambang dilanjutkan sesudah layanan restart, perbarui
@@ -39,7 +39,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          path: zevrigo-demo
+          path: zevrigo-regtest
           persist-credentials: false
 
       - name: Checkout repo inti (node, miner, CLI, crate inti)
@@ -53,7 +53,7 @@ jobs:
       - name: Toolchain Rust (rust-toolchain.toml kedua repo)
         run: |
           (cd zevrigo && rustup toolchain install && rustc --version)
-          (cd zevrigo-demo && rustup toolchain install && rustc --version)
+          (cd zevrigo-regtest && rustup toolchain install && rustc --version)
 
       - name: Pustaka sistem (cmake + g++ untuk RandomX)
         run: |
@@ -64,22 +64,22 @@ jobs:
         run: |
           set -euo pipefail
           (cd zevrigo && cargo build --release --locked -p zevrigo-node -p zevrigo-miner -p zevrigo-cli)
-          (cd zevrigo-demo && cargo build --release --locked --bin zevrigo-demo)
+          (cd zevrigo-regtest && cargo build --release --locked --bin zevrigo-regtest)
 
       - name: Susun paket
         run: |
           set -euo pipefail
           D=paket/demo-zevrigo-vps; mkdir -p "$D"
           for b in zevrigo-node zevrigo-miner zevrigo-cli; do install -m 755 "zevrigo/target/release/$b" "$D/$b"; done
-          install -m 755 zevrigo-demo/target/release/zevrigo-demo "$D/zevrigo-demo"
-          install -m 755 zevrigo-demo/vps/demo-zevrigo-kendali "$D/demo-zevrigo-kendali"
-          install -m 644 zevrigo-demo/vps/demo-zevrigo-node.service zevrigo-demo/vps/README.md "$D/"
+          install -m 755 zevrigo-regtest/target/release/zevrigo-regtest "$D/zevrigo-regtest"
+          install -m 755 zevrigo-regtest/vps/demo-zevrigo-kendali "$D/demo-zevrigo-kendali"
+          install -m 644 zevrigo-regtest/vps/demo-zevrigo-node.service zevrigo-regtest/vps/README.md "$D/"
           install -m 644 zevrigo/LICENSE-MIT zevrigo/LICENSE-APACHE "$D/"
-          echo "demo-zevrigo-vps zevrigo-demo ${GITHUB_SHA:0:7} inti ${ZEVRIGO_CORE_REF:0:7} $(date -u +%Y-%m-%d)" > "$D/VERSI"
+          echo "demo-zevrigo-vps zevrigo-regtest ${GITHUB_SHA:0:7} inti ${ZEVRIGO_CORE_REF:0:7} $(date -u +%Y-%m-%d)" > "$D/VERSI"
           bash -n "$D/demo-zevrigo-kendali"
-          "$D/zevrigo-node" --version; "$D/zevrigo-miner" --version; "$D/zevrigo-cli" --version; "$D/zevrigo-demo" --version
-          "$D/zevrigo-demo" --help > "$RUNNER_TEMP/bantuan.txt"; grep -q 'zevrigo-demo pengendali --datadir' "$RUNNER_TEMP/bantuan.txt"
-          M=$(objdump -T "$D/zevrigo-node" "$D/zevrigo-demo" | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -n 1); echo "glibc tertinggi: $M"
+          "$D/zevrigo-node" --version; "$D/zevrigo-miner" --version; "$D/zevrigo-cli" --version; "$D/zevrigo-regtest" --version
+          "$D/zevrigo-regtest" --help > "$RUNNER_TEMP/bantuan.txt"; grep -q 'zevrigo-regtest pengendali --datadir' "$RUNNER_TEMP/bantuan.txt"
+          M=$(objdump -T "$D/zevrigo-node" "$D/zevrigo-regtest" | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -n 1); echo "glibc tertinggi: $M"
           (cd paket && tar --owner=0 --group=0 --numeric-owner -czf "$PAKET" demo-zevrigo-vps && sha256sum "$PAKET" | tee SHA256SUMS.txt)
           ls -l paket
 

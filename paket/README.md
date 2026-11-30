@@ -9,11 +9,11 @@ perangkat lunak dan membangun jaringan penguji sebelum testnet.
 | `zevrigo-node` | Node penuh: menyimpan chain, tersambung sendiri ke seed resmi jaringan demo (`--seed-resmi`) |
 | `zevrigo-miner` | Penambang CPU: meminta template blok dari node lokal lalu menambang |
 | `zevrigo-cli` | Wallet dan info chain lewat baris perintah (alamat, saldo, riwayat, kirim) |
-| `zevrigo-demo` | Layanan jaringan demo (gerbang RPC, faucet, situs); tidak dibutuhkan untuk ikut menambang |
+| `zevrigo-regtest` | Layanan jaringan demo (gerbang RPC, faucet, situs); tidak dibutuhkan untuk ikut menambang |
 | `peserta-demo-zevrigo.sh` / `peserta-demo-zevrigo.cmd` | Skrip awal: node, wallet, lalu menambang satu blok setiap 2 menit |
 
 Di Windows nama programnya berakhiran `.exe`. Unduh paket hanya dari halaman rilis resmi
-https://github.com/badakbesi/zevrigo-demo/releases atau https://zevrigo.online/unduh/.
+https://github.com/badakbesi/zevrigo-regtest/releases atau https://zevrigo.online/unduh/.
 
 ## 1. Periksa unduhan
 
@@ -97,5 +97,5 @@ juga bisa diminta dari faucet: https://demo-explorer.zevrigo.online/faucet/.
 - **"Node tidak menyala"**: port 28800 atau 28801 dipakai program lain (misalnya node lain). Hentikan node itu dulu.
 - **Node tidak mengejar chain**: periksa internet. Seed resmi dan explorer: https://demo-explorer.zevrigo.online.
 
-Laporan masalah: https://github.com/badakbesi/zevrigo-demo/issues. Kode sumber: https://github.com/badakbesi/zevrigo dan
-https://github.com/badakbesi/zevrigo-demo. Lisensi: MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`).
+Laporan masalah: https://github.com/badakbesi/zevrigo-regtest/issues. Kode sumber: https://github.com/badakbesi/zevrigo dan
+https://github.com/badakbesi/zevrigo-regtest. Lisensi: MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`).

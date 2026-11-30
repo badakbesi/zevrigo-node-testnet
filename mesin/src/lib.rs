@@ -1,6 +1,6 @@
 //! Mesin Zevrigo Node (DEC-44, DEC-45): node dan penambang jaringan demo regtest sebagai proses anak, tanpa tipe Tauri dan
 //! tanpa server, agar dipakai bersama oleh aplikasi desktop Zevrigo Node (`app/src-tauri`, sidecar) dan pengendali jarak jauh
-//! di VPS (mode `pengendali` program zevrigo-demo, RENCANA_T17). Dipindah dari `app/src-tauri/src/mesin` (Q196a).
+//! di VPS (mode `pengendali` program zevrigo-regtest, RENCANA_T17). Dipindah dari `app/src-tauri/src/mesin` (Q196a).
 //!
 //! - Node: proses anak `zevrigo-node --regtest --datadir <folder> --seed-resmi`; keluarannya masuk log, jumlah rekan dihitung
 //!   dari baris `rekan terhubung` / `rekan terputus`. Bila RPC 127.0.0.1:28801 sudah menjawab sebelum dinyalakan, node lain itu
@@ -319,7 +319,7 @@ pub fn tautan_resmi(url: &str) -> bool {
         || url.starts_with("https://zevrigo.online/artikel/")
         || url == "https://demo-explorer.zevrigo.online"
         || url.starts_with("https://demo-explorer.zevrigo.online/")
-        || url == "https://github.com/badakbesi/zevrigo-demo/issues"
+        || url == "https://github.com/badakbesi/zevrigo-regtest/issues"
 }
 
 /// Status node dari pengamatan (lihat [`Mesin::keadaan_node`]). `sinkron` hanya bila tinggi jaringan sudah diketahui dan

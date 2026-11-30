@@ -1,4 +1,4 @@
-//! MOD-18: Pustaka layanan jaringan demo regtest Zevrigo Coin (`zevrigo-demo`), sesuai Rancangan Ekosistem Demo v0.1
+//! MOD-18: Pustaka layanan jaringan demo regtest Zevrigo Coin (`zevrigo-regtest`), sesuai Rancangan Ekosistem Demo v0.1
 //! (DEC-34, DEC-36).
 //!
 //! Hanya untuk jaringan demo regtest. Satu program dengan beberapa mode, masing-masing dijalankan sebagai proses sendiri di

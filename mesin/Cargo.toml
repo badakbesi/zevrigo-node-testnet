@@ -1,6 +1,6 @@
 # Mesin Zevrigo Node (DEC-44, DEC-45; Q196a): node dan penambang sebagai proses anak, dipakai aplikasi desktop app/src-tauri
-# (workspace dan Cargo.lock sendiri, lewat path) dan mode `pengendali` program zevrigo-demo (anggota workspace ini). Tanpa
-# paket baru: semua dependensi sudah ada di Cargo.lock zevrigo-demo dan Cargo.lock aplikasi.
+# (workspace dan Cargo.lock sendiri, lewat path) dan mode `pengendali` program zevrigo-regtest (anggota workspace ini). Tanpa
+# paket baru: semua dependensi sudah ada di Cargo.lock zevrigo-regtest dan Cargo.lock aplikasi.
 [package]
 name = "zevrigo-node-mesin"
 version.workspace = true

@@ -2158,7 +2158,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zevrigo-demo"
+name = "zevrigo-regtest"
 version = "0.1.0"
 dependencies = [
  "axum",

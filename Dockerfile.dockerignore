@@ -14,10 +14,10 @@
 !zevrigo-explorer/Cargo.lock
 !zevrigo-explorer/src
 !zevrigo-explorer/web
-!zevrigo-demo/Cargo.toml
-!zevrigo-demo/Cargo.lock
-!zevrigo-demo/src
-!zevrigo-demo/mesin
+!zevrigo-regtest/Cargo.toml
+!zevrigo-regtest/Cargo.lock
+!zevrigo-regtest/src
+!zevrigo-regtest/mesin
 !zevrigo-blog
 # Hasil build dan paket npm. Jangan memakai pola **/target atau **/out: crates/pow/src/target adalah modul Rust (Q151
 # percobaan 1 gagal karena itu).
@@ -26,7 +26,7 @@
 **/.next
 zevrigo/target
 zevrigo-explorer/target
-zevrigo-demo/target
+zevrigo-regtest/target
 zevrigo-explorer/web/out
 zevrigo-blog/out
 **/*.tsbuildinfo

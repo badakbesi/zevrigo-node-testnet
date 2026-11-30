@@ -3,7 +3,7 @@
 //! Aplikasi tersambung ke VPS milik pengguna lewat SSH (russh + kripto ring) dan hanya menjalankan:
 //! - skrip pemeriksaan dan pemasangan tetap di modul ini ([`periksa_vps`], [`pasang_baru`], [`pasang_kunci_publik`]);
 //! - skrip bantu paket VPS `demo-zevrigo-kendali` dengan perintah tetap ([`Kendali`]);
-//! - JSON-RPC pengendali `zevrigo-demo pengendali` di 127.0.0.1:28808 lewat terowongan SSH ([`Sesi::rpc`]).
+//! - JSON-RPC pengendali `zevrigo-regtest pengendali` di 127.0.0.1:28808 lewat terowongan SSH ([`Sesi::rpc`]).
 //!
 //! Tidak ada perintah bebas dari antarmuka. Sidik kunci host dipercaya pada sambungan pertama, lalu wajib sama
 //! ([`Galat::SidikBerubah`]). Paket VPS yang boleh dipasang tertanam di aplikasi ([`PAKET_SHA256`], pencipta 25 November 2026).

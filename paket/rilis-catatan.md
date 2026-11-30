@@ -2,7 +2,7 @@ Paket peserta **jaringan demo Zevrigo (regtest)**: node, miner, CLI (wallet), da
 skrip awal yang menyalakan node tersambung ke seed resmi (`--seed-resmi`), membuat wallet, lalu menambang satu blok setiap 120
 detik. Koin jaringan demo tidak bernilai. Panduan lengkap ada di `README.md` di dalam paket.
 
-Dibangun GitHub Actions dari tag `{{TAG}}` (commit `{{COMMIT}}` repo zevrigo-demo) dan repo inti `badakbesi/zevrigo` commit
+Dibangun GitHub Actions dari tag `{{TAG}}` (commit `{{COMMIT}}` repo zevrigo-regtest) dan repo inti `badakbesi/zevrigo` commit
 `{{INTI}}`, dengan `cargo build --release --locked`.
 
 | Berkas | Sistem | SHA-256 |

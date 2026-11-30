@@ -32,7 +32,7 @@
     "publisher": "Zevrigo",
     "license": "MIT OR Apache-2.0",
     "licenseFile": "PRIVASI-DAN-LISENSI.txt",
-    "homepage": "https://github.com/badakbesi/zevrigo-demo",
+    "homepage": "https://github.com/badakbesi/zevrigo-regtest",
     "copyright": "Pembuat Zevrigo, MIT OR Apache-2.0",
     "shortDescription": "Zevrigo Node: node dan penambang jaringan demo regtest",
     "externalBin": [

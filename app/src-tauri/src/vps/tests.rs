@@ -177,7 +177,7 @@ fn helper_commands_are_fixed_and_checked() {
 #[test]
 fn reads_helper_status() {
     let status: StatusVps = serde_json::from_value(json!({
-        "versi": "demo-zevrigo-vps zevrigo-demo faa9c3a inti be71d57 2026-11-25",
+        "versi": "demo-zevrigo-vps zevrigo-regtest faa9c3a inti be71d57 2026-11-25",
         "layanan": "active",
         "aktifSejak": "Wed 2026-11-25 09:39:50 UTC",
         "cpu": 1,

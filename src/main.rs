@@ -1,15 +1,15 @@
-//! MOD-18: Program layanan jaringan demo regtest Zevrigo Coin (`zevrigo-demo`, DEC-34, DEC-36).
+//! MOD-18: Program layanan jaringan demo regtest Zevrigo Coin (`zevrigo-regtest`, DEC-34, DEC-36).
 
 #![forbid(unsafe_code)]
 
 use std::process::ExitCode;
 
-use zevrigo_demo::{
+use zevrigo_regtest::{
     Command, USAGE, init_logging, parse_args, run_faucet, run_pengendali, run_rpc, run_upacara,
     run_web,
 };
 
-const BIN_NAME: &str = "zevrigo-demo";
+const BIN_NAME: &str = "zevrigo-regtest";
 
 fn main() -> ExitCode {
     match parse_args(std::env::args().skip(1)) {

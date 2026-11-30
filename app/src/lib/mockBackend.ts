@@ -47,7 +47,7 @@ export function createMockBackend(): MockBackendKontrol {
     tinggiLokal: null,
     tinggiJaringan: null,
     rekan: 0,
-    folderData: '/home/peserta/.zevrigo-demo/regtest',
+    folderData: '/home/peserta/.zevrigo-regtest/regtest',
     pesanGalat: null,
     detailGalat: null,
   };

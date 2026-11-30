@@ -108,7 +108,7 @@ seed terbuka saat chain baru mencapai blok 100, orang lain bisa memindah `G` leb
 1. Hentikan seed dan explorer publik (route tunnel tidak menjawab).
 2. Reset chain: hapus `regtest/chain.redb` dan indeks explorer di semua volume, simpan `regtest/p2p_key`.
 3. Tambang 99 blok tertutup (G boleh dibelanjakan di blok 100), kirim transaksi upacara dengan
-   `zevrigo-demo upacara --kantong <alamat>=<ZVRG>... --kirim` (TSK-M62; tanpa `--kirim` untuk memeriksa rencana lebih
+   `zevrigo-regtest upacara --kantong <alamat>=<ZVRG>... --kirim` (TSK-M62; tanpa `--kirim` untuk memeriksa rencana lebih
    dulu), tambang 1 blok lagi.
 4. Periksa 8 kantong di indeks, lalu buka kembali seed dan explorer.
 
@@ -174,7 +174,7 @@ tinggi buka berikutnya; grafik koin terkunci per tinggi buka (tokenomik v0.1 Bag
 - Anti-bot: Cloudflare Turnstile di web; di APK diperiksa di task APK Wallet. Jika tidak bisa, faucet APK hanya untuk alamat
   terdaftar atau dengan batas lebih kecil.
 - Untuk pemula: faucet hanya ada di demo; di mainnet tidak ada koin gratis (tokenomik v0.1 Bagian 5).
-- Bagian A (TSK-M54): `zevrigo-demo faucet` sudah ada (wallet panas regtest dengan frasa di volume faucet, `GET`/`POST
+- Bagian A (TSK-M54): `zevrigo-regtest faucet` sudah ada (wallet panas regtest dengan frasa di volume faucet, `GET`/`POST
   /api/v1/faucet`, batas per pengunjung, per alamat, dan harian, kiriman berantai lewat mempool, CORS hanya untuk explorer,
   `CF-Connecting-IP` hanya dari `--trust-proxy-host`). Bagian B: layanan di `compose.publik.yaml`, route
   `demo-faucet.zevrigo.online`, halaman faucet di explorer, dan anti-bot.
@@ -192,7 +192,7 @@ tinggi buka berikutnya; grafik koin terkunci per tinggi buka (tokenomik v0.1 Bag
 - Operator memeriksa antrean lalu menjalankan alat distribusi dari wallet treasury.
 
 ### 4.9 Gerbang RPC untuk wallet peserta (TSK-M53)
-`zevrigo-demo rpc` (MOD-18) di namespace node seed, `127.0.0.1:28804`, hostname `demo-gerbang-rpc.zevrigo.online`. Dipakai
+`zevrigo-regtest rpc` (MOD-18) di namespace node seed, `127.0.0.1:28804`, hostname `demo-gerbang-rpc.zevrigo.online`. Dipakai
 wallet desktop dan APK Wallet peserta yang tidak menjalankan node sendiri.
 - Satu permintaan JSON-RPC 2.0 per `POST`. Hanya metode aman yang diteruskan ke RPC node seed: `get_chain_info`,
   `get_block_hash`, `get_block`, `get_mempool`, `scan_utxos`, `scan_mempool`, `send_raw_transaction`. Hasil atau galat node
@@ -251,7 +251,7 @@ chain dimajukan ke tahap 1. Tahap 2 tidak butuh reset kedua: vesting dibagi dari
 | 2 | TSK-M53 | `apps/demo` (MOD-18) mode `rpc`: gerbang RPC di `demo-gerbang-rpc.zevrigo.online` (Bagian 4.9) | TSK-S08 |
 | 3 | TSK-M60 | HTTPS di klien RPC MOD-08: fitur `tls` `jsonrpsee-http-client` (pilihan pencipta, DEC-10 bagian 14) | TSK-M53 |
 | 4 | TSK-M61 | Wallet desktop versi demo: alamat node bawaan gerbang publik, label "REGTEST: koin demo", installer Windows dibangun GitHub Actions dan ditandatangani SignPath Foundation (DEC-07) | TSK-M60 |
-| 5 | TSK-M62 | Alat upacara genesis regtest `zevrigo-demo upacara` (MOD-18): `G` (kunci rahasia `1`) ke 8 kantong (Bagian 4.2) | TSK-M47 |
+| 5 | TSK-M62 | Alat upacara genesis regtest `zevrigo-regtest upacara` (MOD-18): `G` (kunci rahasia `1`) ke 8 kantong (Bagian 4.2) | TSK-M47 |
 | 6 | TSK-F11 bagian 1 | Peluncuran tertutup (Bagian 4.3): reset, upacara, buka kembali | TSK-M62 |
 | 7 | TSK-M54 | Mode `faucet` di node faucet, halaman faucet di explorer, Turnstile; stok diisi dari kantong Faucet | TSK-M53, TSK-F11 bagian 1 |
 | 8 | TSK-M59 bagian 1 | Halaman panduan dasar, teks persetujuan, unduh installer + SHA-256 | TSK-M61, TSK-M54 |

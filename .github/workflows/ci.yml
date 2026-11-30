@@ -18,12 +18,12 @@ jobs:
       ZEVRIGO_CORE_REF: main
     defaults:
       run:
-        working-directory: zevrigo-demo
+        working-directory: zevrigo-regtest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          path: zevrigo-demo
+          path: zevrigo-regtest
           persist-credentials: false
 
       - name: Checkout repo inti (crate zevrigo-*)

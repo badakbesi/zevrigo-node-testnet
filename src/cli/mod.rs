@@ -1,4 +1,4 @@
-//! Argumen program `zevrigo-demo` (Rancangan Ekosistem Demo v0.1 Bagian 4.9). Tanpa `clap` (DEC-10 bagian 2): argumen
+//! Argumen program `zevrigo-regtest` (Rancangan Ekosistem Demo v0.1 Bagian 4.9). Tanpa `clap` (DEC-10 bagian 2): argumen
 //! dibaca sendiri dan tidak ada file konfigurasi.
 
 use std::net::{IpAddr, Ipv4Addr};
@@ -12,18 +12,18 @@ use crate::upacara::{DEFAULT_FEE_RATE, Pocket};
 
 /// Teks bantuan `--help`.
 pub const USAGE: &str = concat!(
-    "zevrigo-demo (MOD-18): layanan jaringan demo regtest Zevrigo Coin (DEC-34)\n",
+    "zevrigo-regtest (MOD-18): layanan jaringan demo regtest Zevrigo Coin (DEC-34)\n",
     "\n",
     "Pemakaian:\n",
-    "  zevrigo-demo rpc [--node-url <url>] [--http-bind <ip>] [--http-port <port>] [--rate <n>] [--trust-proxy]\n",
-    "  zevrigo-demo upacara [--node-url <url>] --kantong <alamat>=<ZVRG>... [--fee-rate <n>] [--kirim]\n",
-    "  zevrigo-demo faucet --datadir <dir> [--node-url <url>] [--http-bind <ip>] [--http-port <port>] [--rate <n>]\n",
+    "  zevrigo-regtest rpc [--node-url <url>] [--http-bind <ip>] [--http-port <port>] [--rate <n>] [--trust-proxy]\n",
+    "  zevrigo-regtest upacara [--node-url <url>] --kantong <alamat>=<ZVRG>... [--fee-rate <n>] [--kirim]\n",
+    "  zevrigo-regtest faucet --datadir <dir> [--node-url <url>] [--http-bind <ip>] [--http-port <port>] [--rate <n>]\n",
     "                      [--jumlah <ZVRG>] [--batas-harian <n>] [--fee-rate <n>] [--trust-proxy-host <nama>]\n",
     "                      [--allow-origin <origin>]...\n",
-    "  zevrigo-demo web --web-dir <dir> [--http-bind <ip>] [--http-port <port>]\n",
-    "  zevrigo-demo pengendali --datadir <dir> --token-sha256 <berkas> [--http-bind <ip>] [--http-port <port>]\n",
+    "  zevrigo-regtest web --web-dir <dir> [--http-bind <ip>] [--http-port <port>]\n",
+    "  zevrigo-regtest pengendali --datadir <dir> --token-sha256 <berkas> [--http-bind <ip>] [--http-port <port>]\n",
     "                      [--rate <n>] [--trust-proxy-host <nama>] [--nyalakan-node]\n",
-    "  zevrigo-demo --help | --version\n",
+    "  zevrigo-regtest --help | --version\n",
     "\n",
     "Mode:\n",
     "  rpc                 gerbang RPC untuk wallet peserta: hanya get_chain_info, get_block_hash, get_block,\n",

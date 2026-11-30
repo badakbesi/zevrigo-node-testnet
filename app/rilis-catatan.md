@@ -3,7 +3,7 @@ tersambung sendiri ke seed resmi (`--seed-resmi`), menampilkan status sinkron, d
 dengan hadiah ke alamat Zevrigo Wallet yang Anda tempel. Aplikasi tidak membuat dan tidak menyimpan kunci rahasia. Koin jaringan
 demo tidak bernilai.
 
-Dibangun GitHub Actions dari tag `{{TAG}}` (commit `{{COMMIT}}` repo zevrigo-demo, folder `app/`) dan repo inti
+Dibangun GitHub Actions dari tag `{{TAG}}` (commit `{{COMMIT}}` repo zevrigo-regtest, folder `app/`) dan repo inti
 `badakbesi/zevrigo` commit `{{INTI}}` (node dan miner, sama dengan paket peserta `peserta-demo-zevrigo`), dengan `--locked`.
 
 | Berkas | Sistem | SHA-256 |

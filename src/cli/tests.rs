@@ -436,7 +436,7 @@ fn parses_web_mode() {
     for (list, error) in cases {
         assert_eq!(parse_args(list.clone()), Err(error), "{list:?}");
     }
-    assert!(USAGE.contains("zevrigo-demo web --web-dir <dir>"));
+    assert!(USAGE.contains("zevrigo-regtest web --web-dir <dir>"));
 }
 
 #[test]

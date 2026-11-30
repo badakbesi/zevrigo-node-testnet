@@ -1,6 +1,6 @@
-# Zevrigo Demo (MOD-18)
+# Zevrigo Regtest (MOD-18)
 
-Layanan jaringan demo regtest Zevrigo Coin (DEC-34, DEC-36): `zevrigo-demo rpc` (gerbang RPC aman untuk wallet peserta,
+Layanan jaringan demo regtest Zevrigo Coin (DEC-34, DEC-36): `zevrigo-regtest rpc` (gerbang RPC aman untuk wallet peserta,
 `https://demo-gerbang-rpc.zevrigo.online`), `faucet` (100 ZVRG demo per permintaan, sekali per alamat
 dan paling banyak 5 kali per pengunjung dalam 24 jam), `upacara` (alat upacara genesis
 regtest), dan `web` (penyaji situs statis untuk blog). Koin demo tidak bernilai.
@@ -21,7 +21,7 @@ Rancangan: [docs/reference/rancangan-ekosistem-demo-v0.1.md](docs/reference/ranc
 
 Tanpa memasang Rust atau Node.js: butuh Docker Engine dengan plugin compose. Image dibangun dari folder induk
 `zevrigo_lab`, jadi repo `zevrigo`, `zevrigo-explorer`, dan `zevrigo-blog` harus ada di sebelah repo ini. Dari folder
-`zevrigo-demo`:
+`zevrigo-regtest`:
 
 ```bash
 docker compose build
@@ -91,7 +91,7 @@ Saat ini regtest (uji); testnet menyusul. Rincian di Spesifikasi Docker v0.1 Bag
 ## Paket peserta (rilis `peserta-demo-zevrigo`)
 
 Untuk peserta tanpa Docker (RENCANA_T14 bagian 5b): arsip Linux x86_64 (`.tar.gz`) dan Windows x64 (`.zip`) berisi
-`zevrigo-node`, `zevrigo-miner`, `zevrigo-cli`, `zevrigo-demo`, README, dan skrip awal `peserta-demo-zevrigo.sh` /
+`zevrigo-node`, `zevrigo-miner`, `zevrigo-cli`, `zevrigo-regtest`, README, dan skrip awal `peserta-demo-zevrigo.sh` /
 `peserta-demo-zevrigo.cmd`. Skrip menyalakan node dengan `--seed-resmi`, membuat wallet bila belum ada, lalu menambang satu blok
 setiap 120 detik (`ZVRG_JEDA`). Dibangun workflow [rilis-peserta.yml](.github/workflows/rilis-peserta.yml) saat tag
 `peserta-demo-zevrigo` di-push (repo inti dikunci `ZEVRIGO_CORE_REF`), sebagai rilis draf yang diterbitkan pencipta. Isi README
@@ -107,9 +107,9 @@ Aplikasi desktop Windows dan Linux (DEC-44): node dan penambang jaringan demo de
 
 ## Pengendali jarak jauh (`pengendali`) dan mesin (`mesin/`)
 
-Mode `zevrigo-demo pengendali` (DEC-45) menjalankan node dan penambang di VPS dan menerima perintah bertoken dari aplikasi
+Mode `zevrigo-regtest pengendali` (DEC-45) menjalankan node dan penambang di VPS dan menerima perintah bertoken dari aplikasi
 Zevrigo Node di Android (RENCANA_T17). Mesinnya crate [`mesin/`](mesin), sama dengan aplikasi desktop. Rincian opsi di
-`zevrigo-demo --help` dan [MOD-18](docs/modules/MOD-18-demo.md).
+`zevrigo-regtest --help` dan [MOD-18](docs/modules/MOD-18-demo.md).
 
 Paket VPS di [`vps/`](vps) (DEC-46): aplikasi Android memasangnya lewat SSH sebagai layanan systemd `demo-zevrigo-node` dengan
 skrip bantu `demo-zevrigo-kendali`, tanpa port baru; dibangun dan diuji workflow

@@ -1,6 +1,6 @@
 # Aplikasi Zevrigo Node (DEC-44, RENCANA_T16): build dan uji di Linux (AppImage) dan Windows (installer NSIS).
 # Jalan saat main berubah di app/ atau di workflow ini (build dan uji saja, artefak untuk dicoba), manual (workflow_dispatch:
-# artefak), atau saat pencipta mem-push tag `zevrigo-demo-gui` (pencipta 24 November 2026, Q194c): build, uji, lalu rilis DRAF
+# artefak), atau saat pencipta mem-push tag `zevrigo-regtest-gui` (pencipta 24 November 2026, Q194c): build, uji, lalu rilis DRAF
 # berisi installer, AppImage, dan SHA256SUMS.txt. Pencipta menguji draf lalu menerbitkannya. Belum ditandatangani (DEC-40).
 # Sidecar zevrigo-node dan zevrigo-miner dibangun dari repo inti pada ZEVRIGO_CORE_REF (sama dengan paket peserta
 # peserta-demo-zevrigo), lalu ditaruh di app/src-tauri/binaries/<nama>-<target triple> untuk Tauri `externalBin`.
@@ -10,7 +10,7 @@ name: Aplikasi Zevrigo Node
 on:
   push:
     branches: ["main"]
-    tags: ["zevrigo-demo-gui"]
+    tags: ["zevrigo-regtest-gui"]
     # Hanya untuk main; GitHub tidak memeriksa paths saat tag di-push.
     paths: ["app/**", "mesin/**", ".github/workflows/rilis-node-app.yml"]
   workflow_dispatch:
@@ -38,7 +38,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          path: zevrigo-demo
+          path: zevrigo-regtest
           persist-credentials: false
 
       - name: Checkout repo inti (crate dan sidecar zevrigo-*)
@@ -52,7 +52,7 @@ jobs:
       - name: Toolchain Rust (rust-toolchain.toml kedua repo)
         run: |
           (cd zevrigo && rustup toolchain install && rustc --version)
-          (cd zevrigo-demo && rustup toolchain install && rustc --version)
+          (cd zevrigo-regtest && rustup toolchain install && rustc --version)
 
       - name: Pustaka sistem (WebKitGTK 4.1 untuk Tauri, cmake + g++ untuk RandomX, patchelf untuk AppImage)
         run: |
@@ -65,9 +65,9 @@ jobs:
           set -euo pipefail
           (cd zevrigo && cargo build --release --locked -p zevrigo-node -p zevrigo-miner)
           T=$(rustc -vV | sed -n 's/^host: //p')
-          mkdir -p zevrigo-demo/app/src-tauri/binaries
-          for b in zevrigo-node zevrigo-miner; do install -m 755 "zevrigo/target/release/$b" "zevrigo-demo/app/src-tauri/binaries/$b-$T"; done
-          ls -l zevrigo-demo/app/src-tauri/binaries
+          mkdir -p zevrigo-regtest/app/src-tauri/binaries
+          for b in zevrigo-node zevrigo-miner; do install -m 755 "zevrigo/target/release/$b" "zevrigo-regtest/app/src-tauri/binaries/$b-$T"; done
+          ls -l zevrigo-regtest/app/src-tauri/binaries
 
       - name: Node.js
         uses: actions/setup-node@v4
@@ -75,11 +75,11 @@ jobs:
           node-version: "24"
 
       - name: make app-check (antarmuka, fmt, clippy, larangan, test)
-        working-directory: zevrigo-demo
+        working-directory: zevrigo-regtest
         run: make app-check
 
       - name: AppImage
-        working-directory: zevrigo-demo/app
+        working-directory: zevrigo-regtest/app
         run: |
           set -euo pipefail
           npm run tauri -- build --bundles appimage -- --locked
@@ -98,7 +98,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: zevrigo-node-linux
-          path: zevrigo-demo/rilis/
+          path: zevrigo-regtest/rilis/
           retention-days: 30
           if-no-files-found: error
 
@@ -113,7 +113,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          path: zevrigo-demo
+          path: zevrigo-regtest
           persist-credentials: false
 
       - name: Checkout repo inti (crate dan sidecar zevrigo-*)
@@ -127,7 +127,7 @@ jobs:
       - name: Toolchain Rust (rust-toolchain.toml kedua repo)
         run: |
           Push-Location zevrigo; rustup toolchain install; rustc --version; Pop-Location
-          Push-Location zevrigo-demo; rustup toolchain install; rustc --version; Pop-Location
+          Push-Location zevrigo-regtest; rustup toolchain install; rustc --version; Pop-Location
 
       - name: Sidecar node dan miner (repo inti, Cargo.lock tetap; RandomX lewat cmake + MSVC)
         run: |
@@ -136,11 +136,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Pop-Location
           $t = ((rustc -vV) | Select-String '^host: (.+)$').Matches[0].Groups[1].Value
-          New-Item -ItemType Directory -Force -Path zevrigo-demo/app/src-tauri/binaries | Out-Null
+          New-Item -ItemType Directory -Force -Path zevrigo-regtest/app/src-tauri/binaries | Out-Null
           foreach ($b in 'zevrigo-node', 'zevrigo-miner') {
-            Copy-Item "zevrigo/target/release/$b.exe" "zevrigo-demo/app/src-tauri/binaries/$b-$t.exe"
+            Copy-Item "zevrigo/target/release/$b.exe" "zevrigo-regtest/app/src-tauri/binaries/$b-$t.exe"
           }
-          Get-ChildItem zevrigo-demo/app/src-tauri/binaries
+          Get-ChildItem zevrigo-regtest/app/src-tauri/binaries
 
       - name: Node.js
         uses: actions/setup-node@v4
@@ -148,7 +148,7 @@ jobs:
           node-version: "24"
 
       - name: Antarmuka (npm ci tanpa skrip pasang, typecheck, test, build)
-        working-directory: zevrigo-demo/app
+        working-directory: zevrigo-regtest/app
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { exit 1 }
@@ -156,7 +156,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Backend (fmt, clippy, test)
-        working-directory: zevrigo-demo/app/src-tauri
+        working-directory: zevrigo-regtest/app/src-tauri
         run: |
           cargo fmt -- --check
           if ($LASTEXITCODE -ne 0) { exit 1 }
@@ -166,7 +166,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Installer NSIS
-        working-directory: zevrigo-demo/app
+        working-directory: zevrigo-regtest/app
         run: |
           npm run tauri -- build -- --locked
           if ($LASTEXITCODE -ne 0) { exit 1 }
@@ -188,7 +188,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: zevrigo-node-windows
-          path: zevrigo-demo/rilis/
+          path: zevrigo-regtest/rilis/
           retention-days: 30
           if-no-files-found: error
 

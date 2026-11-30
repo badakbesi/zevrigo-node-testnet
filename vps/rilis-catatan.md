@@ -2,7 +2,7 @@ Paket **Zevrigo Node untuk VPS** (jaringan demo regtest, Linux x86_64): node, pe
 `demo-zevrigo-kendali`, dan layanan systemd. Dipasang dan dikendalikan aplikasi Zevrigo Node di Android lewat SSH. Koin jaringan
 demo tidak bernilai.
 
-Dibangun GitHub Actions dari tag `{{TAG}}` (commit `{{COMMIT}}` repo zevrigo-demo) dan repo inti `badakbesi/zevrigo` commit
+Dibangun GitHub Actions dari tag `{{TAG}}` (commit `{{COMMIT}}` repo zevrigo-regtest) dan repo inti `badakbesi/zevrigo` commit
 `{{INTI}}`, dengan `cargo build --release --locked`, lalu dipasang dan diuji sebagai layanan systemd di Ubuntu 22.04.
 
 | Berkas | Sistem | SHA-256 |

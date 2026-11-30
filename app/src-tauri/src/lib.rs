@@ -2,7 +2,7 @@
 //!
 //! Desktop (tanpa fitur `vps`): antarmuka React (`../src`) memanggil perintah IPC di `perintah`. Node dan penambang adalah
 //! program `zevrigo-node` dan `zevrigo-miner` dari repo inti yang dibawa sebagai sidecar (Tauri `externalBin`) dan dijalankan
-//! sebagai proses anak oleh `mesin` (crate `zevrigo-node-mesin` di zevrigo-demo/mesin, DEC-45). Folder data sama dengan paket
+//! sebagai proses anak oleh `mesin` (crate `zevrigo-node-mesin` di zevrigo-regtest/mesin, DEC-45). Folder data sama dengan paket
 //! peserta (`~/.zevrigo`, `%USERPROFILE%\.zevrigo`, atau `ZVRG_DATA`). Aplikasi tidak membuat dan tidak menyimpan kunci
 //! rahasia wallet: hadiah tambang ke alamat Zevrigo Wallet yang ditempel pengguna.
 //!

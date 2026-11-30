@@ -1,8 +1,8 @@
-# MOD-18: Layanan demo (`zevrigo-demo`)
+# MOD-18: Layanan demo (`zevrigo-regtest`)
 
 - **ID:** `MOD-18`
-- **Path:** akar repo `zevrigo-demo`; sampai DEC-39 `apps/demo` di repo inti
-- **Paket:** `zevrigo-demo` (pustaka + bin)
+- **Path:** akar repo `zevrigo-regtest`; sampai DEC-39 `apps/demo` di repo inti
+- **Paket:** `zevrigo-regtest` (pustaka + bin)
 - **Status:** 🟡 mode `rpc` (gerbang RPC, TSK-M53), alat `upacara` (TSK-M62), dan mode `faucet` (TSK-M54 bagian A); mode `daftar` belum (DEC-34, DEC-36)
 - **Bergantung pada:** `MOD-01`, `MOD-02`, `MOD-08`, `MOD-09` (DEC-36; mode `rpc` hanya memakai `MOD-08`, `upacara` dan `faucet` memakai keempatnya)
 - **Dipakai oleh:** —
@@ -15,11 +15,11 @@ yang dijalankan sebagai tiga proses di belakang Cloudflare Tunnel, masing-masing
 ## Tanggung Jawab
 
 - Aplikasi desktop **Zevrigo Node** (DEC-44, RENCANA_T16) di `app/`: antarmuka React + backend Tauri 2 (`app/src-tauri`, workspace
-  Cargo sendiri, bukan bagian program `zevrigo-demo`). Menjalankan `zevrigo-node --seed-resmi` dan `zevrigo-miner --blocks 1`
+  Cargo sendiri, bukan bagian program `zevrigo-regtest`). Menjalankan `zevrigo-node --seed-resmi` dan `zevrigo-miner --blocks 1`
   dengan jeda 60/120/300 detik sebagai sidecar, hadiah ke alamat Zevrigo Wallet yang ditempel; tanpa kunci rahasia.
 - Crate `zevrigo-node-mesin` di `mesin/` (DEC-45, Q196a): mesin node + penambang aplikasi Zevrigo Node (dipindah dari
   `app/src-tauri/src/mesin`), anggota workspace ini, dipakai aplikasi desktop (lewat path) dan mode `pengendali`.
-- `zevrigo-demo pengendali --datadir <dir> --token-sha256 <berkas> [--http-bind <ip>] [--http-port <port>] [--rate <n>]
+- `zevrigo-regtest pengendali --datadir <dir> --token-sha256 <berkas> [--http-bind <ip>] [--http-port <port>] [--rate <n>]
   [--trust-proxy-host <nama>] [--nyalakan-node]` (DEC-45, RENCANA_T17): pengendali jarak jauh untuk aplikasi Zevrigo Node di
   Android. Menjalankan node `--seed-resmi` dan penambang sendiri (program `zevrigo-node`, `zevrigo-miner` di samping program
   ini), tanpa Docker socket. Satu permintaan JSON-RPC 2.0 per `POST` dengan `Authorization: Bearer <token>`; hanya metode
@@ -39,7 +39,7 @@ yang dijalankan sebagai tiga proses di belakang Cloudflare Tunnel, masing-masing
   catatan rilis. Workflow `rilis-vps.yml` membangun `demo-zevrigo-vps-linux-x86_64.tar.gz` dan mengujinya sebagai layanan
   systemd sungguhan di Ubuntu 22.04; tag `demo-zevrigo-vps` = rilis draf.
 
-- `zevrigo-demo rpc [--node-url <url>] [--http-bind <ip>] [--http-port <port>] [--rate <n>] [--trust-proxy]` (TSK-M53):
+- `zevrigo-regtest rpc [--node-url <url>] [--http-bind <ip>] [--http-port <port>] [--rate <n>] [--trust-proxy]` (TSK-M53):
   gerbang RPC untuk wallet peserta di `127.0.0.1:28804` (bawaan). Satu permintaan JSON-RPC 2.0 per `POST`; hanya
   `get_chain_info`, `get_block_hash`, `get_block`, `get_mempool`, `scan_utxos`, `scan_mempool`, dan `send_raw_transaction`
   yang diteruskan ke node lewat `RpcClient` (MOD-08), dan hasil atau galat node (kode, pesan, `data`) dikembalikan apa adanya
@@ -49,13 +49,13 @@ yang dijalankan sebagai tiga proses di belakang Cloudflare Tunnel, masing-masing
   `429 {"error":"rate_limited"}` dengan `Retry-After: 1`. Modul `limit` adalah salinan pembatas MOD-14 (TSK-M40) karena MOD-18
   tidak bergantung pada MOD-14. Dengan `--trust-proxy`, alamat pengunjung dari `CF-Connecting-IP` hanya untuk koneksi dari
   loopback (pola TSK-M43). Alamat IP tidak disimpan dan tidak dicatat; log tanpa metode atau parameter.
-- `zevrigo-demo upacara [--node-url <url>] --kantong <alamat>=<ZVRG>... [--fee-rate <n>] [--kirim]` (TSK-M62): alat operator
+- `zevrigo-regtest upacara [--node-url <url>] --kantong <alamat>=<ZVRG>... [--fee-rate <n>] [--kirim]` (TSK-M62): alat operator
   sekali pakai untuk upacara genesis regtest. Memeriksa node (jaringan regtest, `network_id` = genesis regtest, output `G`
   kunci `1` di tinggi 0 indeks 0 masih ada, matang di blok berikutnya), lalu menyusun satu transaksi `G` → 1 sampai 16
   kantong alamat regtest jenis 0. Jumlah kantong wajib tepat 10.000.000 ZVRG; biaya (tarif × ukuran, bawaan 1 quanta per
   byte) diambil dari kantong terakhir. Tanda tangan BIP340 kunci `1` dengan `aux_rand` nol (kunci publik), diperiksa ulang
   sebelum dikirim. Tanpa `--kirim` hanya rencana dan txid. Bukan layanan dan tidak dibuka ke publik.
-- `zevrigo-demo faucet --datadir <dir> [--node-url <url>] [--http-bind <ip>] [--http-port <port>] [--rate <n>] [--jumlah
+- `zevrigo-regtest faucet --datadir <dir> [--node-url <url>] [--http-bind <ip>] [--http-port <port>] [--rate <n>] [--jumlah
   <ZVRG>] [--batas-harian <n>] [--fee-rate <n>] [--trust-proxy-host <nama>] [--allow-origin <origin>]...` (TSK-M54 bagian A):
   faucet demo di `127.0.0.1:28805` (bawaan). Wallet panas regtest: frasa 24 kata di `<datadir>/faucet-frasa.txt` (dibuat
   sekali, izin `0600`), alamat `m/44'/1'/0'/0/0` yang juga menjadi alamat kembalian; isi ulang manual dari kantong Faucet.
@@ -70,7 +70,7 @@ yang dijalankan sebagai tiga proses di belakang Cloudflare Tunnel, masing-masing
   dan laju (bawaan 2 per detik), `503` kosong, sibuk, atau node, tanpa rincian node. CORS hanya untuk `--allow-origin`
   (bawaan explorer publik). `CF-Connecting-IP` dipercaya hanya dari alamat `--trust-proxy-host` (di-resolve ulang tiap 60
   detik). Log tanpa alamat IP dan tanpa alamat penerima.
-- `zevrigo-demo web --web-dir <dir> [--http-bind <ip>] [--http-port <port>]` (TSK-M64, DEC-37): situs statis, dipakai
+- `zevrigo-regtest web --web-dir <dir> [--http-bind <ip>] [--http-port <port>]` (TSK-M64, DEC-37): situs statis, dipakai
   untuk blog `../zevrigo-blog/out` (repo `zevrigo-blog`) di `127.0.0.1:28807` (bawaan). Modul `site` adalah salinan penyajian web MOD-14: jalur aman
   (paling banyak 8 segmen, tanpa `..` atau berkas tersembunyi, ekstensi dikenal ditambah `jpg` dan `webp`), `index.html` per
   folder, `404.html`, cache `immutable` untuk `_next/static`, kebijakan keamanan konten dengan hash SHA-256 skrip inline

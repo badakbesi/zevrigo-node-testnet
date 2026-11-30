@@ -5,7 +5,7 @@ perlu menjalankan apa pun sendiri: aplikasi mengunduh paket dari rilis resmi, me
 Koin jaringan demo tidak bernilai.
 
 ## Isi
-- `zevrigo-node`, `zevrigo-miner`, `zevrigo-cli` (repo inti) dan `zevrigo-demo` (mode `pengendali`, repo ini)
+- `zevrigo-node`, `zevrigo-miner`, `zevrigo-cli` (repo inti) dan `zevrigo-regtest` (mode `pengendali`, repo ini)
 - `demo-zevrigo-kendali`: skrip bantu dengan perintah tetap (pasang, perbarui, token, status, node-publik, batas-cpu,
   amankan-ssh, cabut-kunci, restart-vps, copot); lihat kepala skrip
 - `demo-zevrigo-node.service`: layanan systemd

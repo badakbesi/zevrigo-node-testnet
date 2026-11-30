@@ -1,5 +1,5 @@
 [package]
-name = "zevrigo-demo"
+name = "zevrigo-regtest"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -7,7 +7,7 @@ publish.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "zevrigo-demo"
+name = "zevrigo-regtest"
 path = "src/main.rs"
 
 [dependencies]

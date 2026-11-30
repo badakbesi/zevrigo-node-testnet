@@ -60,7 +60,7 @@ const id = {
     tombolTempel: 'Tempel',
     gagalTempel: 'Tidak dapat membaca papan klip. Silakan tempel langsung dengan Ctrl+V.',
     statusAlamat: {
-      kosong: 'Masukkan alamat penerimaan Zevrigo demo terlebih dahulu.',
+      kosong: 'Masukkan alamat penerimaan Zevrigo regtest terlebih dahulu.',
       format: 'Format alamat tidak sesuai. Gunakan alamat rzvrg1 huruf kecil dari Zevrigo Wallet.',
       jaringanLain:
         'Alamat ini berasal dari jaringan lain (bukan jaringan demo rzvrg1).',
@@ -349,7 +349,7 @@ const en: Dict = {
     tombolTempel: 'Paste',
     gagalTempel: 'Could not read the clipboard. Please paste directly with Ctrl+V.',
     statusAlamat: {
-      kosong: 'Enter a Zevrigo demo receiving address first.',
+      kosong: 'Enter a Zevrigo regtest receiving address first.',
       format: 'Invalid address format. Use a lowercase rzvrg1 address from Zevrigo Wallet.',
       jaringanLain:
         'This address belongs to another network (not the rzvrg1 demo network).',

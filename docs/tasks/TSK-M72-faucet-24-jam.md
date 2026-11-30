@@ -1,5 +1,5 @@
 # TSK-M72 · Faucet: batas 24 jam per alamat dan 5 per pengunjung · 🟢 Q182 · Prioritas: Tinggi
-- **Jenis:** task modul · **Modul:** MOD-18 (`zevrigo-demo faucet`), MOD-14 (antarmuka web explorer) · **Untuk:** FTR-11
+- **Jenis:** task modul · **Modul:** MOD-18 (`zevrigo-regtest faucet`), MOD-14 (antarmuka web explorer) · **Untuk:** FTR-11
 - **Bergantung pada:** TSK-M54 · **Ditulis:** Quick, 22 November 2026 (pencipta 22 November 2026: usul Quick, digabung dengan
   perbaikan tampilan HP explorer)
 

@@ -1,4 +1,4 @@
-# TSK-M54 · Faucet demo (`zevrigo-demo faucet`) · 🟡 layanan, compose, dan halaman explorer · Prioritas: Tinggi
+# TSK-M54 · Faucet demo (`zevrigo-regtest faucet`) · 🟡 layanan, compose, dan halaman explorer · Prioritas: Tinggi
 - **Jenis:** task modul · **Modul:** MOD-18 (`apps/demo`), nanti MOD-14 (halaman explorer) · **Untuk:** FTR-11 tahap 1 (DEC-34)
 - **Bergantung pada:** TSK-M53, TSK-M62 · **Memblokir:** TSK-F11 bagian 1 (isi faucet sesudah upacara), TSK-M58
 - **Estimasi:** M · **Ditulis:** Quick, 13 November 2026

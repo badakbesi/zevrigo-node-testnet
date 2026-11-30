@@ -30,7 +30,7 @@ KONFIG=/etc/demo-zevrigo
 SUDOERS=/etc/sudoers.d/demo-zevrigo
 SSHD=/etc/ssh/sshd_config.d/00-demo-zevrigo.conf
 TAUTAN=/usr/local/sbin/demo-zevrigo-kendali
-RILIS=https://github.com/badakbesi/zevrigo-demo/releases/download/demo-zevrigo-vps
+RILIS=https://github.com/badakbesi/zevrigo-regtest/releases/download/demo-zevrigo-vps
 PAKET=demo-zevrigo-vps-linux-x86_64.tar.gz
 PORT_PENGENDALI=28808
 
@@ -94,13 +94,13 @@ cmd_pasang() {
   local asal; asal=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
   case "$asal" in "$PROGRAM"/*) galat "pasang harus dijalankan dari folder paket yang diekstrak, bukan dari $PROGRAM" ;; esac
   local b
-  for b in zevrigo-node zevrigo-miner zevrigo-cli zevrigo-demo demo-zevrigo-kendali demo-zevrigo-node.service VERSI; do
+  for b in zevrigo-node zevrigo-miner zevrigo-cli zevrigo-regtest demo-zevrigo-kendali demo-zevrigo-node.service VERSI; do
     [ -f "$asal/$b" ] || galat "paket tidak lengkap: $b tidak ada"
   done
   # Keluaran ditampung dulu (Q198d): di bawah pipefail, pipa ke grep -q gagal acak karena grep keluar sebelum program selesai
   # menulis (program kena SIGPIPE, panik "Broken pipe"), sehingga paket yang sah ditolak.
-  local bantuan; bantuan=$("$asal/zevrigo-demo" --help 2>&1) || galat "zevrigo-demo di paket tidak bisa dijalankan"
-  [[ "$bantuan" == *"zevrigo-demo pengendali"* ]] || galat "zevrigo-demo di paket tanpa mode pengendali"
+  local bantuan; bantuan=$("$asal/zevrigo-regtest" --help 2>&1) || galat "zevrigo-regtest di paket tidak bisa dijalankan"
+  [[ "$bantuan" == *"zevrigo-regtest pengendali"* ]] || galat "zevrigo-regtest di paket tanpa mode pengendali"
   local baru=0; [ -e "$PROGRAM/sekarang" ] || baru=1
   [ "$baru" = 0 ] || [ -n "$token" ] || [ -f "$DATA/token-pengendali.sha256" ] || galat "pemasangan baru butuh --token-sha256"
   [ "$baru" = 0 ] || [ -n "$ssh_user" ] || [ "${SUDO_USER:-root}" = root ] || ssh_user="$SUDO_USER"
@@ -120,7 +120,7 @@ cmd_pasang() {
   # Versi baru di folder sendiri; tautan sekarang/sebelumnya diganti secara atomik.
   local versi; versi="rilis-$(date -u +%Y%m%d%H%M%S)"
   install -d -m 0755 "$PROGRAM/$versi"
-  for b in zevrigo-node zevrigo-miner zevrigo-cli zevrigo-demo demo-zevrigo-kendali; do install -m 0755 "$asal/$b" "$PROGRAM/$versi/$b"; done
+  for b in zevrigo-node zevrigo-miner zevrigo-cli zevrigo-regtest demo-zevrigo-kendali; do install -m 0755 "$asal/$b" "$PROGRAM/$versi/$b"; done
   for b in demo-zevrigo-node.service VERSI README.md LICENSE-MIT LICENSE-APACHE; do
     if [ -f "$asal/$b" ]; then install -m 0644 "$asal/$b" "$PROGRAM/$versi/$b"; fi
   done
