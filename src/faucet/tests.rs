@@ -25,14 +25,14 @@ use super::{
     faucet_client_ip, router, wait_text,
 };
 use crate::limit::Limits;
-use crate::upacara::REGTEST_NETWORK_ID;
+use super::TESTNET_NETWORK_ID;
 
 const ZVRG: u128 = 1_000_000_000_000_000_000;
 
 /// Satu waktu tetap (detik Unix) di tengah hari UTC.
 const NOW: u64 = 1_800_000_000;
 
-const ORIGIN: &str = "https://demo-explorer.zevrigo.online";
+const ORIGIN: &str = "https://testnet-explorer.zevrigo.online";
 
 fn zvrg(n: u128) -> Amount {
     Amount::from_quanta(n * ZVRG)
@@ -61,11 +61,11 @@ fn random(seed: u8) -> RandomSource {
 }
 
 fn recipient(byte: u8) -> String {
-    encode_address(Network::Regtest, OutputKind::SingleKey, &[byte; 32])
+    encode_address(Network::Testnet, OutputKind::SingleKey, &[byte; 32])
 }
 
 fn payload_of(address: &str) -> [u8; 32] {
-    decode_address(Network::Regtest, address).unwrap().1
+    decode_address(Network::Testnet, address).unwrap().1
 }
 
 fn visitor(n: u8) -> IpAddr {
@@ -142,8 +142,8 @@ impl Node {
         })
     }
 
-    fn regtest() -> Arc<Self> {
-        Self::with(Network::Regtest, REGTEST_NETWORK_ID)
+    fn testnet() -> Arc<Self> {
+        Self::with(Network::Testnet, TESTNET_NETWORK_ID)
     }
 
     fn fund(&self, payload: [u8; 32], amount: u128, tag: u8) {
@@ -377,10 +377,10 @@ impl Fixture {
 
 #[test]
 fn key_file_is_created_once_and_reused() {
-    let fx = Fixture::new("kunci", Node::regtest());
+    let fx = Fixture::new("kunci", Node::testnet());
     let first = fx.open(3).unwrap();
     let address = first.address().to_owned();
-    assert!(address.starts_with("rzvrg1q"), "{address}");
+    assert!(address.starts_with("tzvrg1q"), "{address}");
     let phrase = fx.read(KEY_FILE);
     assert_eq!(phrase.trim().split(' ').count(), 24);
     assert!(phrase.ends_with('\n'));
@@ -406,7 +406,7 @@ fn key_file_is_created_once_and_reused() {
 
 #[test]
 fn payouts_chain_through_mempool_and_respect_limits() {
-    let fx = Fixture::new("kirim", Node::regtest());
+    let fx = Fixture::new("kirim", Node::testnet());
     let mut faucet = fx.open(3).unwrap();
     let own = faucet.address().to_owned();
     fx.node.fund(payload_of(&own), 1_000, 0x42);
@@ -457,9 +457,9 @@ fn payouts_chain_through_mempool_and_respect_limits() {
         fx.request(&mut faucet, &own, 5, NOW),
         Err(FaucetError::OwnAddress)
     );
-    let testnet = encode_address(Network::Testnet, OutputKind::SingleKey, &[0x55; 32]);
+    let regtest = encode_address(Network::Regtest, OutputKind::SingleKey, &[0x55; 32]);
     assert_eq!(
-        fx.request(&mut faucet, &testnet, 5, NOW),
+        fx.request(&mut faucet, &regtest, 5, NOW),
         Err(FaucetError::BadAddress)
     );
 
@@ -510,7 +510,7 @@ fn payouts_chain_through_mempool_and_respect_limits() {
 
 #[test]
 fn limits_survive_restart_and_reset_next_day() {
-    let fx = Fixture::new("restart", Node::regtest());
+    let fx = Fixture::new("restart", Node::testnet());
     let mut faucet = fx.open(3).unwrap();
     fx.node.fund(payload_of(faucet.address()), 1_000, 0x42);
     let (a, b, c) = (recipient(0x11), recipient(0x22), recipient(0x33));
@@ -557,7 +557,7 @@ fn limits_survive_restart_and_reset_next_day() {
 
 #[test]
 fn address_and_visitor_limits_use_a_moving_24_hour_window() {
-    let fx = Fixture::new("jendela", Node::regtest());
+    let fx = Fixture::new("jendela", Node::testnet());
     let mut faucet = Faucet::open(
         fx.client(&fx.url),
         &fx.dir,
@@ -618,7 +618,7 @@ fn address_and_visitor_limits_use_a_moving_24_hour_window() {
 
 #[test]
 fn state_file_version_1_keeps_the_old_daily_rule() {
-    let fx = Fixture::new("versi1", Node::regtest());
+    let fx = Fixture::new("versi1", Node::testnet());
     let (a, b) = (recipient(0x11), recipient(0x22));
     let day = NOW / SECONDS_PER_DAY;
     std::fs::create_dir_all(&fx.dir).unwrap();
@@ -653,7 +653,7 @@ fn state_file_version_1_keeps_the_old_daily_rule() {
 
 #[test]
 fn empty_faucet_and_wrong_nodes_are_refused_without_using_limits() {
-    let fx = Fixture::new("kosong", Node::regtest());
+    let fx = Fixture::new("kosong", Node::testnet());
     let mut faucet = fx.open(3).unwrap();
     let a = recipient(0x11);
     assert_eq!(fx.request(&mut faucet, &a, 1, NOW), Err(FaucetError::Empty));
@@ -685,8 +685,8 @@ fn empty_faucet_and_wrong_nodes_are_refused_without_using_limits() {
     fx.finish();
 
     for (name, node) in [
-        ("testnet", Node::with(Network::Testnet, REGTEST_NETWORK_ID)),
-        ("genesis", Node::with(Network::Regtest, [0x99; 32])),
+        ("regtest", Node::with(Network::Regtest, TESTNET_NETWORK_ID)),
+        ("genesis", Node::with(Network::Testnet, [0x99; 32])),
     ] {
         let fx = Fixture::new(name, node);
         let mut faucet = fx.open(3).unwrap();
@@ -758,7 +758,7 @@ fn post(addr: SocketAddr, address: &str, who: Option<&str>) -> (u16, Value) {
 
 #[test]
 fn http_serves_status_payouts_and_cors() {
-    let fx = Fixture::new("http", Node::regtest());
+    let fx = Fixture::new("http", Node::testnet());
     let faucet = fx.open(5).unwrap();
     let own = faucet.address().to_owned();
     fx.node.fund(payload_of(&own), 1_000, 0x42);
@@ -778,7 +778,7 @@ fn http_serves_status_payouts_and_cors() {
     assert_eq!(status, 200, "{text}");
     let body: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(body["address"], json!(own));
-    assert_eq!(body["network"], json!("regtest"));
+    assert_eq!(body["network"], json!("testnet"));
     assert_eq!(body["ready"], json!(true));
     assert!(
         head.contains(&format!("access-control-allow-origin: {ORIGIN}")),
@@ -879,7 +879,7 @@ fn http_serves_status_payouts_and_cors() {
 
 #[test]
 fn http_rate_limit_and_client_ip() {
-    let fx = Fixture::new("laju", Node::regtest());
+    let fx = Fixture::new("laju", Node::testnet());
     let app = router(
         fx.open(5).unwrap(),
         RouterOptions {

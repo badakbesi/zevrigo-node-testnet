@@ -25,4 +25,5 @@ check-all: fmt-check lint check-forbidden test
 # explorer + antarmuka web (zevrigo-explorer), zevrigo-regtest, dan blog (zevrigo-blog). Konteks build folder induk zevrigo_lab;
 # yang masuk konteks diatur Dockerfile.dockerignore.
 docker-build:
-	docker build -f Dockerfile -t zevrigo:regtest ..
+# sejak 1 Des 2026 repo ini di zevrigo_lab/regtest/, jadi dua tingkat di atas (../..), bukan satu (..) lagi.
+	docker build -f Dockerfile -t zevrigo:regtest ../..

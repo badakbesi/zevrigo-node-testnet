@@ -1,5 +1,7 @@
 [package]
-name = "zevrigo-regtest"
+# Nama package diganti dari "zevrigo-regtest" ke "zevrigo-testnet-service" untuk mencerminkan
+# bahwa ini adalah layanan jaringan testnet Zevrigo Coin, bukan regtest.
+name = "zevrigo-testnet-service"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -7,12 +9,11 @@ publish.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "zevrigo-regtest"
+name = "zevrigo-testnet-service"
 path = "src/main.rs"
 
 [dependencies]
-# DEC-36: MOD-18 boleh memakai MOD-01, 02, 08, 09. Gerbang RPC (TSK-M53) hanya memakai MOD-08; upacara genesis (TSK-M62)
-# memakai MOD-01 (transaksi, jumlah), MOD-02 (sighash, tanda tangan BIP340), dan MOD-09 (alamat bech32m). Faucet
+# DEC-36: MOD-18 boleh memakai MOD-01, 02, 08, 09. Gerbang RPC (TSK-M53) hanya memakai MOD-08; faucet
 # (TSK-M54) memakai MOD-08 dan MOD-09 (frasa, kunci akun, pemilihan koin, tanda tangan kirim).
 zevrigo-crypto.workspace = true
 zevrigo-primitives.workspace = true
@@ -40,9 +41,16 @@ workspace = true
 
 # zevrigo_lab (17 November 2026, AGENDA P1): repo sendiri, paket di akar repo sekaligus akar workspace. Sejak Q196a juga
 # crate mesin/ (DEC-45). Aplikasi app/src-tauri punya workspace dan Cargo.lock sendiri (DEC-44), bukan anggota.
+# Package ini di-rename dari "zevrigo-regtest" ke "zevrigo-testnet-service" (Tahap 2 rename identitas testnet).
 [workspace]
 resolver = "3"
 members = [".", "mesin"]
+# 7 Des 2026 (Quick, perbaikan struktural): "zevrigo" (salinan inti) DIPINDAH dari nested di dalam folder repo ini
+# ke SIBLING (zevrigo-testnet/zevrigo/, sejajar dengan zevrigo-node-testnet/ dan repo testnet lain) -- menyamakan
+# dengan pola regtest (regtest/zevrigo/ sibling dengan regtest/zevrigo-regtest/) dan dengan repo testnet lain yang
+# SUDAH mengharapkan path ini (zevrigo-explorer-testnet, zevrigo-wallet-testnet, zevrigo-node-vps-remote-testnet).
+# Sebelumnya folder ini nested di dalam repo, menyebabkan Cargo menariknya sebagai anggota workspace luar secara
+# diam-diam (zevrigo/Cargo.toml punya [workspace] sendiri) -- gagal inherit workspace.dependencies (blake3, dst).
 
 [workspace.package]
 version = "0.1.0"

@@ -2158,25 +2158,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "zevrigo-regtest"
-version = "0.1.0"
-dependencies = [
- "axum",
- "jsonrpsee",
- "serde_json",
- "sha2",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "zevrigo-crypto",
- "zevrigo-node-mesin",
- "zevrigo-primitives",
- "zevrigo-rpc",
- "zevrigo-wallet-core",
-]
-
-[[package]]
 name = "zevrigo-node-mesin"
 version = "0.1.0"
 dependencies = [
@@ -2205,6 +2186,25 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.21",
  "zevrigo-primitives",
+]
+
+[[package]]
+name = "zevrigo-testnet-service"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "jsonrpsee",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "zevrigo-crypto",
+ "zevrigo-node-mesin",
+ "zevrigo-primitives",
+ "zevrigo-rpc",
+ "zevrigo-wallet-core",
 ]
 
 [[package]]

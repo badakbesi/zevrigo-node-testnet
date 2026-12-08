@@ -1,40 +1,36 @@
-//! Argumen program `zevrigo-regtest` (Rancangan Ekosistem Demo v0.1 Bagian 4.9). Tanpa `clap` (DEC-10 bagian 2): argumen
+//! Argumen program `zevrigo-testnet-service` (Rancangan Ekosistem Testnet v0.1). Tanpa `clap` (DEC-10 bagian 2): argumen
 //! dibaca sendiri dan tidak ada file konfigurasi.
 
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::PathBuf;
 
 use thiserror::Error;
-use zevrigo_primitives::{Amount, Network, OutputKind, QUANTA_PER_ZVRG};
-use zevrigo_wallet_core::decode_address;
+use zevrigo_primitives::{Amount, QUANTA_PER_ZVRG};
 
-use crate::upacara::{DEFAULT_FEE_RATE, Pocket};
+/// Tarif biaya bawaan: 1 quanta per byte (Spesifikasi Wallet v0.1 Bagian 5).
+const DEFAULT_FEE_RATE: u128 = 1;
 
 /// Teks bantuan `--help`.
 pub const USAGE: &str = concat!(
-    "zevrigo-regtest (MOD-18): layanan jaringan demo regtest Zevrigo Coin (DEC-34)\n",
+    "zevrigo-testnet-service (MOD-18): layanan jaringan testnet Zevrigo Coin\n",
     "\n",
     "Pemakaian:\n",
-    "  zevrigo-regtest rpc [--node-url <url>] [--http-bind <ip>] [--http-port <port>] [--rate <n>] [--trust-proxy]\n",
-    "  zevrigo-regtest upacara [--node-url <url>] --kantong <alamat>=<ZVRG>... [--fee-rate <n>] [--kirim]\n",
-    "  zevrigo-regtest faucet --datadir <dir> [--node-url <url>] [--http-bind <ip>] [--http-port <port>] [--rate <n>]\n",
+    "  zevrigo-testnet-service rpc [--node-url <url>] [--http-bind <ip>] [--http-port <port>] [--rate <n>] [--trust-proxy]\n",
+    "  zevrigo-testnet-service faucet --datadir <dir> [--node-url <url>] [--http-bind <ip>] [--http-port <port>] [--rate <n>]\n",
     "                      [--jumlah <ZVRG>] [--batas-harian <n>] [--fee-rate <n>] [--trust-proxy-host <nama>]\n",
     "                      [--allow-origin <origin>]...\n",
-    "  zevrigo-regtest web --web-dir <dir> [--http-bind <ip>] [--http-port <port>]\n",
-    "  zevrigo-regtest pengendali --datadir <dir> --token-sha256 <berkas> [--http-bind <ip>] [--http-port <port>]\n",
+    "  zevrigo-testnet-service web --web-dir <dir> [--http-bind <ip>] [--http-port <port>]\n",
+    "  zevrigo-testnet-service pengendali --datadir <dir> --token-sha256 <berkas> [--http-bind <ip>] [--http-port <port>]\n",
     "                      [--rate <n>] [--trust-proxy-host <nama>] [--nyalakan-node]\n",
-    "  zevrigo-regtest --help | --version\n",
+    "  zevrigo-testnet-service --help | --version\n",
     "\n",
     "Mode:\n",
     "  rpc                 gerbang RPC untuk wallet peserta: hanya get_chain_info, get_block_hash, get_block,\n",
     "                      get_mempool, scan_utxos, scan_mempool, dan send_raw_transaction yang diteruskan ke node;\n",
     "                      metode lain (termasuk get_block_template dan submit_block) dijawab -32601\n",
-    "  upacara             upacara genesis regtest: membelanjakan alokasi genesis (10.000.000 ZVRG, kunci rahasia 1) ke\n",
-    "                      kantong treasury dalam satu transaksi; jumlah semua kantong wajib tepat 10000000 ZVRG, biaya\n",
-    "                      diambil dari kantong terakhir; tanpa --kirim hanya rencana dan txid\n",
-    "  faucet              faucet demo: mengirim --jumlah ZVRG dari wallet faucet ke alamat regtest pengunjung, sekali\n",
+    "  faucet              faucet testnet: mengirim --jumlah ZVRG dari wallet faucet ke alamat testnet pengunjung, sekali\n",
     "                      per alamat dan paling banyak 5 kali per pengunjung dalam 24 jam, paling banyak --batas-harian\n",
-    "                      kiriman per hari UTC; GET/POST /api/v1/faucet dengan badan {\"address\": \"rzvrg1...\"}\n",
+    "                      kiriman per hari UTC; GET/POST /api/v1/faucet dengan badan {\"address\": \"tzvrg1...\"}\n",
     "  web                 situs statis (blog, TSK-M64): hasil next build static export di --web-dir, hanya GET dan\n",
     "                      HEAD, kebijakan keamanan konten dengan hash skrip inline, tanpa kuki dan tanpa log pengunjung\n",
     "  pengendali          pengendali jarak jauh Zevrigo Node (DEC-45): menjalankan node --seed-resmi dan penambang sendiri\n",
@@ -45,31 +41,25 @@ pub const USAGE: &str = concat!(
     "  daftar              belum tersedia (TSK-M55)\n",
     "\n",
     "Opsi mode rpc:\n",
-    "  --node-url <url>    node JSON-RPC (bawaan http://127.0.0.1:28801, node regtest)\n",
+    "  --node-url <url>    node JSON-RPC (bawaan http://127.0.0.1:18801, node testnet)\n",
     "  --http-bind <ip>    alamat dengar (bawaan 127.0.0.1)\n",
-    "  --http-port <port>  port dengar (bawaan 28804; 0 = port bebas)\n",
+    "  --http-port <port>  port dengar (bawaan 18804; 0 = port bebas)\n",
     "  --rate <n>          batas laju: n permintaan per detik per pengunjung, kapasitas 4n; semua pengunjung 20n per\n",
     "                      detik (bawaan 20; 0 = tanpa batas). Jawaban di atas batas: 429 rate_limited\n",
     "  --trust-proxy       di belakang Cloudflare Tunnel: untuk koneksi dari 127.0.0.1 atau ::1, batas laju memakai\n",
     "                      alamat pengunjung dari kepala CF-Connecting-IP; koneksi dari alamat lain tidak terpengaruh\n",
     "\n",
-    "Opsi mode upacara:\n",
-    "  --node-url <url>    node JSON-RPC regtest (bawaan http://127.0.0.1:28801)\n",
-    "  --kantong <a>=<z>   alamat regtest jenis 0 (rzvrg1q...) dan jumlah ZVRG; 1 sampai 16 kali, urut seperti ditulis\n",
-    "  --fee-rate <n>      tarif biaya quanta per byte (bawaan 1)\n",
-    "  --kirim             kirim transaksi ke node (tanpa opsi ini: rencana saja)\n",
-    "\n",
     "Opsi mode web:\n",
     "  --web-dir <dir>     folder hasil build (wajib), harus berisi index.html\n",
     "  --http-bind <ip>    alamat dengar (bawaan 127.0.0.1)\n",
-    "  --http-port <port>  port dengar (bawaan 28807; 0 = port bebas)\n",
+    "  --http-port <port>  port dengar (bawaan 18807; 0 = port bebas)\n",
     "\n",
     "Opsi mode faucet:\n",
     "  --datadir <dir>     folder wallet faucet (wajib): faucet-frasa.txt (frasa 24 kata, dibuat sekali, izin 0600) dan\n",
     "                      faucet-batas.json (batas harian dan alamat 24 jam terakhir)\n",
-    "  --node-url <url>    node JSON-RPC regtest (bawaan http://127.0.0.1:28801)\n",
+    "  --node-url <url>    node JSON-RPC testnet (bawaan http://127.0.0.1:18801)\n",
     "  --http-bind <ip>    alamat dengar (bawaan 127.0.0.1)\n",
-    "  --http-port <port>  port dengar (bawaan 28805; 0 = port bebas)\n",
+    "  --http-port <port>  port dengar (bawaan 18805; 0 = port bebas)\n",
     "  --rate <n>          batas laju per pengunjung seperti mode rpc (bawaan 2; 0 = tanpa batas)\n",
     "  --jumlah <ZVRG>     jumlah per kiriman (bawaan 100)\n",
     "  --batas-harian <n>  kiriman paling banyak per hari UTC (bawaan 100)\n",
@@ -78,14 +68,14 @@ pub const USAGE: &str = concat!(
     "                      nama host proxy tepercaya (misalnya cloudflared); untuk koneksi dari alamatnya, pengunjung\n",
     "                      dikenali dari kepala CF-Connecting-IP (di-resolve ulang tiap 60 detik)\n",
     "  --allow-origin <o>  origin peramban yang boleh memanggil faucet (CORS); boleh berulang (bawaan\n",
-    "                      https://demo-explorer.zevrigo.online)\n",
+    "                      https://testnet-explorer.zevrigo.online)\n",
     "\n",
     "Opsi mode pengendali:\n",
     "  --datadir <dir>     folder data node (wajib); juga pengaturan-zevrigo-node.json (alamat hadiah, jeda)\n",
     "  --token-sha256 <b>  berkas berisi SHA-256 token akses dalam hex (wajib), misalnya keluaran sha256sum; dibaca ulang\n",
     "                      setiap permintaan, jadi token bisa diganti tanpa memulai ulang\n",
     "  --http-bind <ip>    alamat dengar (bawaan 127.0.0.1)\n",
-    "  --http-port <port>  port dengar (bawaan 28808; 0 = port bebas)\n",
+    "  --http-port <port>  port dengar (bawaan 18808; 0 = port bebas)\n",
     "  --rate <n>          batas laju per pengunjung seperti mode rpc (bawaan 5; 0 = tanpa batas)\n",
     "  --trust-proxy-host <nama>\n",
     "                      seperti mode faucet: pengunjung dari kepala CF-Connecting-IP untuk koneksi dari proxy itu\n",
@@ -99,18 +89,18 @@ pub const USAGE: &str = concat!(
     "pengunjung, metode, atau parameter. Program berhenti bersih dengan Ctrl-C (SIGINT) atau SIGTERM.",
 );
 
-/// URL JSON-RPC node bawaan: node regtest di 127.0.0.1 (Spesifikasi RPC v0.1 Bagian 1).
-pub const DEFAULT_NODE_URL: &str = "http://127.0.0.1:28801";
+/// URL JSON-RPC node bawaan: node testnet di 127.0.0.1 (Spesifikasi RPC v0.1 Bagian 1).
+pub const DEFAULT_NODE_URL: &str = "http://127.0.0.1:18801";
 
-/// Port gerbang RPC bawaan (Rancangan Ekosistem Demo v0.1 Bagian 5).
-pub const DEFAULT_RPC_PORT: u16 = 28_804;
+/// Port gerbang RPC bawaan (pola testnet basis 1880x, sesuai compose.yaml).
+pub const DEFAULT_RPC_PORT: u16 = 18_804;
 
 /// Batas laju bawaan gerbang RPC (permintaan per detik per pengunjung). Lebih longgar dari explorer, karena riwayat wallet
 /// memanggil `get_block` untuk setiap blok yang belum ada di temboloknya.
 pub const DEFAULT_RATE: u32 = 20;
 
-/// Port faucet bawaan (Rancangan Ekosistem Demo v0.1 Bagian 5).
-pub const DEFAULT_FAUCET_PORT: u16 = 28_805;
+/// Port faucet bawaan (pola testnet basis 1880x, sesuai compose.yaml).
+pub const DEFAULT_FAUCET_PORT: u16 = 18_805;
 
 /// Batas laju bawaan faucet (permintaan per detik per pengunjung).
 pub const DEFAULT_FAUCET_RATE: u32 = 2;
@@ -121,14 +111,14 @@ pub const DEFAULT_FAUCET_AMOUNT: Amount = Amount::from_quanta(100 * QUANTA_PER_Z
 /// Kiriman faucet paling banyak per hari UTC (bawaan).
 pub const DEFAULT_DAILY_LIMIT: u32 = 100;
 
-/// Origin bawaan yang boleh memanggil faucet dari peramban: explorer publik.
-pub const DEFAULT_ORIGIN: &str = "https://demo-explorer.zevrigo.online";
+/// Origin bawaan yang boleh memanggil faucet dari peramban: explorer testnet publik.
+pub const DEFAULT_ORIGIN: &str = "https://testnet-explorer.zevrigo.online";
 
 /// Port situs statis bawaan (blog, TSK-M64).
-pub const DEFAULT_WEB_PORT: u16 = 28_807;
+pub const DEFAULT_WEB_PORT: u16 = 18_807;
 
-/// Port pengendali jarak jauh bawaan (DEC-45; 28806 dicadangkan untuk pendaftaran TSK-M55).
-pub const DEFAULT_PENGENDALI_PORT: u16 = 28_808;
+/// Port pengendali jarak jauh bawaan (DEC-45; 18806 dicadangkan untuk pendaftaran TSK-M55).
+pub const DEFAULT_PENGENDALI_PORT: u16 = 18_808;
 
 /// Batas laju bawaan pengendali (permintaan per detik per pengunjung): antarmuka menanyakan keadaan node, penambang, dan
 /// log sekali per detik.
@@ -143,8 +133,6 @@ pub enum Command {
     Version,
     /// Menjalankan gerbang RPC (mode `rpc`).
     Rpc(RpcConfig),
-    /// Upacara genesis regtest (mode `upacara`).
-    Upacara(UpacaraConfig),
     /// Menjalankan faucet (mode `faucet`).
     Faucet(FaucetConfig),
     /// Menyajikan situs statis (mode `web`).
@@ -186,7 +174,7 @@ pub struct WebConfig {
 /// Konfigurasi mode `faucet`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FaucetConfig {
-    /// URL JSON-RPC node regtest.
+    /// URL JSON-RPC node testnet.
     pub node_url: String,
     /// Folder wallet faucet (frasa dan batas harian).
     pub datadir: PathBuf,
@@ -206,19 +194,6 @@ pub struct FaucetConfig {
     pub trust_proxy_host: Option<String>,
     /// Origin peramban yang boleh memanggil faucet (CORS).
     pub origins: Vec<String>,
-}
-
-/// Konfigurasi mode `upacara`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct UpacaraConfig {
-    /// URL JSON-RPC node regtest.
-    pub node_url: String,
-    /// Kantong tujuan, urut seperti ditulis.
-    pub pockets: Vec<Pocket>,
-    /// Tarif biaya quanta per byte.
-    pub fee_rate: u128,
-    /// Kirim transaksi ke node (`--kirim`).
-    pub send: bool,
 }
 
 /// Konfigurasi mode `rpc`.
@@ -267,17 +242,6 @@ pub enum ArgError {
     /// Batas laju bukan bilangan 0 sampai 4294967295.
     #[error("batas laju tidak sah: {0}")]
     InvalidRate(String),
-    /// Nilai `--kantong` tidak sah.
-    #[error("kantong tidak sah ({reason}): {value}")]
-    InvalidPocket {
-        /// Nilai yang ditulis.
-        value: String,
-        /// Alasan.
-        reason: &'static str,
-    },
-    /// Mode `upacara` tanpa `--kantong`.
-    #[error("mode upacara wajib memakai --kantong paling sedikit sekali")]
-    MissingPockets,
     /// Tarif biaya bukan bilangan bulat tak bertanda.
     #[error("tarif biaya tidak sah: {0}")]
     InvalidFeeRate(String),
@@ -326,7 +290,6 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<Command, Ar
     let mode = iter.next().ok_or(ArgError::MissingMode)?;
     match mode.as_str() {
         "rpc" => parse_rpc(iter).map(Command::Rpc),
-        "upacara" => parse_upacara(iter).map(Command::Upacara),
         "faucet" => parse_faucet(iter).map(Command::Faucet),
         "web" => parse_web(iter).map(Command::Web),
         "pengendali" => parse_pengendali(iter).map(Command::Pengendali),
@@ -398,80 +361,6 @@ fn parse_rpc(mut iter: impl Iterator<Item = String>) -> Result<RpcConfig, ArgErr
         http_port: http_port.unwrap_or(DEFAULT_RPC_PORT),
         rate: rate.unwrap_or(DEFAULT_RATE),
         trust_proxy,
-    })
-}
-
-/// Membaca satu `--kantong <alamat>=<ZVRG>`: alamat regtest jenis 0 dan jumlah ZVRG lebih dari nol.
-///
-/// # Errors
-///
-/// [`ArgError::InvalidPocket`] dengan alasan yang dilanggar.
-pub fn parse_pocket(value: &str) -> Result<Pocket, ArgError> {
-    let bad = |reason| ArgError::InvalidPocket {
-        value: value.to_owned(),
-        reason,
-    };
-    let (address, amount) = value
-        .split_once('=')
-        .ok_or_else(|| bad("format <alamat>=<ZVRG>"))?;
-    let (kind, payload) = decode_address(Network::Regtest, address.trim())
-        .map_err(|_| bad("alamat regtest tidak sah"))?;
-    if kind != OutputKind::SingleKey {
-        return Err(bad("alamat wajib jenis 0 (rzvrg1q...)"));
-    }
-    let amount = Amount::from_zvrg_str(amount.trim())
-        .ok()
-        .filter(|amount| *amount != Amount::ZERO)
-        .ok_or_else(|| bad("jumlah ZVRG tidak sah"))?;
-    Ok(Pocket { payload, amount })
-}
-
-/// Membaca opsi mode `upacara`.
-fn parse_upacara(mut iter: impl Iterator<Item = String>) -> Result<UpacaraConfig, ArgError> {
-    let mut node_url: Option<String> = None;
-    let mut pockets = Vec::new();
-    let mut fee_rate: Option<u128> = None;
-    let mut send = false;
-    while let Some(arg) = iter.next() {
-        match arg.as_str() {
-            "--node-url" => {
-                if node_url.is_some() {
-                    return Err(ArgError::Duplicate("--node-url"));
-                }
-                node_url = Some(value_of(&mut iter, "--node-url")?);
-            }
-            "--kantong" => {
-                let value = value_of(&mut iter, "--kantong")?;
-                pockets.push(parse_pocket(&value)?);
-            }
-            "--fee-rate" => {
-                if fee_rate.is_some() {
-                    return Err(ArgError::Duplicate("--fee-rate"));
-                }
-                let value = value_of(&mut iter, "--fee-rate")?;
-                let rate = value
-                    .parse::<u128>()
-                    .map_err(|_| ArgError::InvalidFeeRate(value.clone()))?;
-                fee_rate = Some(rate);
-            }
-            "--kirim" => {
-                if send {
-                    return Err(ArgError::Duplicate("--kirim"));
-                }
-                send = true;
-            }
-            "--help" | "-h" | "--version" => return Err(ArgError::Exclusive),
-            _ => return Err(ArgError::Unknown(arg)),
-        }
-    }
-    if pockets.is_empty() {
-        return Err(ArgError::MissingPockets);
-    }
-    Ok(UpacaraConfig {
-        node_url: node_url.unwrap_or_else(|| DEFAULT_NODE_URL.to_owned()),
-        pockets,
-        fee_rate: fee_rate.unwrap_or(DEFAULT_FEE_RATE),
-        send,
     })
 }
 

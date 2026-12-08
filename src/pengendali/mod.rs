@@ -101,8 +101,8 @@ const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(5);
 /// Selang me-resolve ulang nama host proxy tepercaya.
 const RESOLVE_INTERVAL: Duration = Duration::from_secs(60);
 
-/// URL JSON-RPC node anak (bawaan regtest node).
-pub const RPC_NODE: &str = "http://127.0.0.1:28801";
+/// URL JSON-RPC node anak (bawaan testnet node, port 18801).
+pub const RPC_NODE: &str = "http://127.0.0.1:18801";
 
 /// Berkas penanda penambangan di folder data: `{"alamat": ..., "jeda": ...}`.
 pub const BERKAS_LANJUT: &str = "tambang-lanjut.json";
@@ -602,13 +602,13 @@ async fn hasil(app: &App, metode: &str, params: &Map<String, Value>) -> Hasil {
     Ok(nilai)
 }
 
-/// `saldo`: UTXO alamat regtest `alamat` di ujung chain node `rpc_node`, dijumlahkan matang (boleh dibelanjakan di blok
+/// `saldo`: UTXO alamat testnet `alamat` di ujung chain node `rpc_node`, dijumlahkan matang (boleh dibelanjakan di blok
 /// berikutnya) dan belum matang. Jumlah dalam ZVRG desimal.
 async fn saldo(rpc_node: &str, alamat: &str) -> Hasil {
-    let (_, payload) = decode_address(Network::Regtest, alamat.trim()).map_err(|_| {
+    let (_, payload) = decode_address(Network::Testnet, alamat.trim()).map_err(|_| {
         (
             INVALID_PARAMS,
-            "alamat bukan alamat jaringan demo (rzvrg1...) yang sah".to_owned(),
+            "alamat bukan alamat testnet (tzvrg1...) yang sah".to_owned(),
         )
     })?;
     let klien = RpcClient::new(rpc_node).map_err(|e| (INTERNAL_ERROR, e.to_string()))?;

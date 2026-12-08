@@ -11,10 +11,13 @@ use super::{
     urai_publik,
 };
 
+// Dipisah 1 Des 2026 malam: varian TESTNET (mesin/src/lib.rs terkunci ke Network::Testnet, port 18801, domain
+// testnet-explorer). Uji di bawah disesuaikan dari varian regtest.
+
 #[test]
 fn address_checks_network_and_gives_payload() {
     let payload = [7_u8; 32];
-    let sah = encode_address(Network::Regtest, OutputKind::SingleKey, &payload);
+    let sah = encode_address(Network::Testnet, OutputKind::SingleKey, &payload);
     let (hasil, hadiah) = periksa_alamat(&format!("  {sah} "));
     assert!(hasil.sah);
     assert_eq!(hasil.alasan, None);
@@ -22,9 +25,9 @@ fn address_checks_network_and_gives_payload() {
     assert_eq!(jenis, 0);
     assert_eq!(hex, "07".repeat(32));
 
-    let testnet = encode_address(Network::Testnet, OutputKind::SingleKey, &payload);
-    assert_eq!(periksa_alamat(&testnet).0.alasan, Some("jaringan-lain"));
-    assert!(periksa_alamat(&testnet).1.is_none());
+    let regtest = encode_address(Network::Regtest, OutputKind::SingleKey, &payload);
+    assert_eq!(periksa_alamat(&regtest).0.alasan, Some("jaringan-lain"));
+    assert!(periksa_alamat(&regtest).1.is_none());
     assert_eq!(periksa_alamat("").0.alasan, Some("kosong"));
     assert_eq!(periksa_alamat("   ").0.alasan, Some("kosong"));
     let mut rusak = sah.clone();
@@ -81,8 +84,8 @@ fn only_official_links_open() {
     for url in [
         "https://zevrigo.online/",
         "https://zevrigo.online/unduh/",
-        "https://demo-explorer.zevrigo.online",
-        "https://demo-explorer.zevrigo.online/block/?id=2001",
+        "https://testnet-explorer.zevrigo.online",
+        "https://testnet-explorer.zevrigo.online/block/?id=2001",
         "https://github.com/badakbesi/zevrigo-regtest/issues",
     ] {
         assert!(tautan_resmi(url), "{url}");
@@ -90,7 +93,7 @@ fn only_official_links_open() {
     for url in [
         "http://zevrigo.online/",
         "https://zevrigo.online.contoh.test/",
-        "https://demo-explorer.zevrigo.online.contoh.test/",
+        "https://testnet-explorer.zevrigo.online.contoh.test/",
         "https://github.com/badakbesi/zevrigo-regtest/issues/../../lain",
         "file:///etc/passwd",
         "",
@@ -146,7 +149,7 @@ fn node_status_follows_observations() {
 fn node_arguments_and_public_mode() {
     let folder = PathBuf::from("/var/lib/demo-zevrigo");
     let dasar = [
-        "--regtest",
+        "--testnet",
         "--datadir",
         "/var/lib/demo-zevrigo",
         "--seed-resmi",
@@ -156,16 +159,16 @@ fn node_arguments_and_public_mode() {
     };
     assert_eq!(teks(argumen_node(&folder, None)), dasar);
     assert_eq!(
-        teks(argumen_node(&folder, Some("/ip4/203.0.113.7/tcp/28800"))),
+        teks(argumen_node(&folder, Some("/ip4/203.0.113.7/tcp/18800"))),
         [
             &dasar[..],
             &[
                 "--p2p-bind",
                 "0.0.0.0",
                 "--p2p-port",
-                "28800",
+                "18800",
                 "--p2p-publik",
-                "/ip4/203.0.113.7/tcp/28800"
+                "/ip4/203.0.113.7/tcp/18800"
             ],
         ]
         .concat()
@@ -178,11 +181,11 @@ fn node_arguments_and_public_mode() {
         "",
         "/ip4/203.0.113.7/tcp/80",
         "/ip4/203.0.113.7/tcp/70000",
-        "/ip4/203.0.113/tcp/28800",
-        "/ip4/203.0.113.7/udp/28800",
-        "/ip4/203.0.113.7/tcp/28800/p2p/12D3",
-        "/dns4/contoh.test/tcp/28800",
-        "/ip6/203.0.113.7/tcp/28800",
+        "/ip4/203.0.113/tcp/18800",
+        "/ip4/203.0.113.7/udp/18800",
+        "/ip4/203.0.113.7/tcp/18800/p2p/12D3",
+        "/dns4/contoh.test/tcp/18800",
+        "/ip6/203.0.113.7/tcp/18800",
     ] {
         assert_eq!(urai_publik(salah), None, "{salah}");
         assert_eq!(teks(argumen_node(&folder, Some(salah))), dasar, "{salah}");
@@ -216,9 +219,9 @@ fn log_keeps_increasing_time_and_limit() {
 #[test]
 fn settings_are_normalized_and_saved() {
     let p = Pengaturan::dari_json(
-        r#"{"alamatHadiah": " rzvrg1abc ", "jedaDetik": 61, "tema": "ungu"}"#,
+        r#"{"alamatHadiah": " tzvrg1abc ", "jedaDetik": 61, "tema": "ungu"}"#,
     );
-    assert_eq!(p.alamat_hadiah, "rzvrg1abc");
+    assert_eq!(p.alamat_hadiah, "tzvrg1abc");
     assert_eq!(p.jeda_detik, 120);
     assert_eq!(p.tema, "sistem");
     assert_eq!(Pengaturan::dari_json("bukan json"), Pengaturan::default());
@@ -240,7 +243,7 @@ fn settings_are_normalized_and_saved() {
     );
     assert_eq!(mesin.muat_pengaturan(), Pengaturan::default());
     let simpan = Pengaturan {
-        alamat_hadiah: "rzvrg1q".to_owned(),
+        alamat_hadiah: "tzvrg1q".to_owned(),
         jeda_detik: 60,
         tema: "terang".to_owned(),
     };
@@ -259,7 +262,7 @@ fn refuses_mining_before_sync_and_missing_node() {
         PathBuf::from("tidak-ada-node"),
         PathBuf::from("tidak-ada-miner"),
     ));
-    let alamat = encode_address(Network::Regtest, OutputKind::SingleKey, &[1; 32]);
+    let alamat = encode_address(Network::Testnet, OutputKind::SingleKey, &[1; 32]);
     assert!(mesin.mulai_tambang(&alamat, 120).is_err());
     assert_eq!(mesin.keadaan_tambang().status, "berhenti");
     assert!(
@@ -270,7 +273,7 @@ fn refuses_mining_before_sync_and_missing_node() {
             .contains("belum sinkron")
     );
     assert!(mesin.mulai_tambang(&alamat, 90).is_err());
-    assert!(mesin.mulai_tambang("rzvrg1salah", 120).is_err());
+    assert!(mesin.mulai_tambang("tzvrg1salah", 120).is_err());
     assert_eq!(mesin.keadaan_node().status, "mati");
     assert!(!mesin.ada_proses());
     let _ = std::fs::remove_dir_all(&dir);
@@ -278,7 +281,7 @@ fn refuses_mining_before_sync_and_missing_node() {
 
 /// Uji sungguhan (Q194a J4, dijalankan skrip dengan `--ignored`): node dari `ZEVRIGO_NODE_BIN` tersambung ke seed jaringan
 /// demo, sinkron, penambang dari `ZEVRIGO_MINER_BIN` menambang satu blok, lalu semua dihentikan dengan rapi. Butuh internet
-/// dan port 28800/28801 bebas; folder data dari `ZVRG_DATA`.
+/// dan port 18800/18801 bebas; folder data dari `ZVRG_DATA`.
 #[test]
 #[ignore = "butuh internet, jaringan demo, dan sidecar sungguhan"]
 fn real_node_syncs_mines_and_stops() {
@@ -324,7 +327,7 @@ fn real_node_syncs_mines_and_stops() {
         "{node:?}"
     );
 
-    let alamat = encode_address(Network::Regtest, OutputKind::SingleKey, &[0x5a; 32]);
+    let alamat = encode_address(Network::Testnet, OutputKind::SingleKey, &[0x5a; 32]);
     mesin.mulai_tambang(&alamat, 60).unwrap();
     let m = Arc::clone(&mesin);
     let blok = tunggu(

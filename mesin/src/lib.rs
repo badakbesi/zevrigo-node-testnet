@@ -1,9 +1,9 @@
-//! Mesin Zevrigo Node (DEC-44, DEC-45): node dan penambang jaringan demo regtest sebagai proses anak, tanpa tipe Tauri dan
+//! Mesin Zevrigo Node (DEC-44, DEC-45): node dan penambang jaringan testnet sebagai proses anak, tanpa tipe Tauri dan
 //! tanpa server, agar dipakai bersama oleh aplikasi desktop Zevrigo Node (`app/src-tauri`, sidecar) dan pengendali jarak jauh
-//! di VPS (mode `pengendali` program zevrigo-regtest, RENCANA_T17). Dipindah dari `app/src-tauri/src/mesin` (Q196a).
+//! di VPS (mode `pengendali` program zevrigo-testnet-service, RENCANA_T17). Dipindah dari `app/src-tauri/src/mesin` (Q196a).
 //!
-//! - Node: proses anak `zevrigo-node --regtest --datadir <folder> --seed-resmi`; keluarannya masuk log, jumlah rekan dihitung
-//!   dari baris `rekan terhubung` / `rekan terputus`. Bila RPC 127.0.0.1:28801 sudah menjawab sebelum dinyalakan, node lain itu
+//! - Node: proses anak `zevrigo-node --testnet --datadir <folder> --seed-resmi`; keluarannya masuk log, jumlah rekan dihitung
+//!   dari baris `rekan terhubung` / `rekan terputus`. Bila RPC 127.0.0.1:18801 sudah menjawab sebelum dinyalakan, node lain itu
 //!   dipakai apa adanya (seperti skrip awal paket peserta) dan tidak dimatikan.
 //! - Pemantau: tinggi lokal dari RPC node setiap 2 detik, tinggi jaringan dari gerbang RPC publik setiap 15 detik (MOD-08).
 //! - Penambang: putaran `zevrigo-miner --payout <payload> --payout-kind <k> --blocks 1`, baris `blok diterima: tinggi N, ...,
@@ -32,10 +32,11 @@ use zevrigo_primitives::Network;
 use zevrigo_rpc::RpcClient;
 use zevrigo_wallet_core::{AddressError, decode_address};
 
-/// RPC node lokal (bawaan regtest node dan miner).
-pub(crate) const RPC_LOKAL: &str = "http://127.0.0.1:28801";
-/// Gerbang RPC publik jaringan demo (tinggi jaringan).
-pub(crate) const RPC_PUBLIK: &str = "https://demo-gerbang-rpc.zevrigo.online";
+/// RPC node lokal (bawaan testnet node dan miner, port 18801 -- lihat default_rpc_port di node inti).
+pub(crate) const RPC_LOKAL: &str = "http://127.0.0.1:18801";
+/// Gerbang RPC publik testnet (tinggi jaringan). CATATAN STATUS: route tunnel testnet-gerbang-rpc BELUM dipasang
+/// per RENCANA_TESTNET.md (1 Des 2026) -- lihat zevrigo_lab/testnet/zevrigo-testnet/README.md.
+pub(crate) const RPC_PUBLIK: &str = "https://testnet-gerbang-rpc.zevrigo.online";
 /// Baris log paling banyak yang disimpan.
 pub(crate) const MAKS_LOG: usize = 500;
 /// Blok terakhir paling banyak yang ditampilkan.
@@ -174,7 +175,7 @@ pub struct HasilPeriksaAlamat {
     pub(crate) alasan: Option<&'static str>,
 }
 
-/// Mengurai alamat hadiah regtest menjadi hasil pemeriksaan dan, bila sah, `(jenis output, payload hex)` untuk miner.
+/// Mengurai alamat hadiah testnet menjadi hasil pemeriksaan dan, bila sah, `(jenis output, payload hex)` untuk miner.
 pub fn periksa_alamat(alamat: &str) -> (HasilPeriksaAlamat, Option<(u8, String)>) {
     let alamat = alamat.trim();
     if alamat.is_empty() {
@@ -184,7 +185,7 @@ pub fn periksa_alamat(alamat: &str) -> (HasilPeriksaAlamat, Option<(u8, String)>
         };
         return (hasil, None);
     }
-    match decode_address(Network::Regtest, alamat) {
+    match decode_address(Network::Testnet, alamat) {
         Ok((jenis, payload)) => {
             let mut hex = String::with_capacity(payload.len().saturating_mul(2));
             for b in payload {
@@ -287,12 +288,12 @@ pub fn urai_publik(multiaddr: &str) -> Option<(&'static str, u16)> {
     sah.then_some((dengar, port))
 }
 
-/// Argumen node: regtest, folder data, seed resmi. Dengan `publik` yang sah ([`urai_publik`]) node juga mendengar P2P di
+/// Argumen node: testnet, folder data, seed resmi. Dengan `publik` yang sah ([`urai_publik`]) node juga mendengar P2P di
 /// semua antarmuka pada port alamat itu dan mengumumkannya (`--p2p-bind`, `--p2p-port`, `--p2p-publik`).
 #[must_use]
 pub fn argumen_node(folder: &Path, publik: Option<&str>) -> Vec<OsString> {
     let mut argumen: Vec<OsString> = vec![
-        "--regtest".into(),
+        "--testnet".into(),
         "--datadir".into(),
         folder.as_os_str().to_owned(),
         "--seed-resmi".into(),
@@ -317,8 +318,10 @@ pub fn tautan_resmi(url: &str) -> bool {
     url == "https://zevrigo.online/"
         || url.starts_with("https://zevrigo.online/unduh/")
         || url.starts_with("https://zevrigo.online/artikel/")
-        || url == "https://demo-explorer.zevrigo.online"
-        || url.starts_with("https://demo-explorer.zevrigo.online/")
+        || url == "https://testnet-explorer.zevrigo.online"
+        || url.starts_with("https://testnet-explorer.zevrigo.online/")
+        // Repo issues tetap zevrigo-regtest (GitHub) sampai repo testnet terpisah resmi dikonfirmasi pencipta
+        // (sama dengan keputusan di zevrigo-node-desktop-testnet/mesin, 1 Des 2026).
         || url == "https://github.com/badakbesi/zevrigo-regtest/issues"
 }
 
@@ -639,7 +642,7 @@ impl Mesin {
             self.node_luar.store(true, Ordering::SeqCst);
             self.catat(
                 "aplikasi",
-                "node lain sudah berjalan di 127.0.0.1:28801; dipakai apa adanya",
+                "node lain sudah berjalan di 127.0.0.1:18801; dipakai apa adanya",
             );
             return Ok(());
         }
@@ -794,7 +797,7 @@ impl Mesin {
     ///
     /// # Errors
     ///
-    /// Keterangan bila jeda bukan 60, 120, atau 300, alamat bukan alamat regtest yang sah, atau node belum sinkron.
+    /// Keterangan bila jeda bukan 60, 120, atau 300, alamat bukan alamat testnet yang sah, atau node belum sinkron.
     pub fn mulai_tambang(self: &Arc<Self>, alamat: &str, jeda: u64) -> Result<(), String> {
         if !JEDA_SAH.contains(&jeda) {
             return self.tolak_tambang("jeda harus 60, 120, atau 300 detik");
@@ -802,7 +805,7 @@ impl Mesin {
         let (hasil, payload) = periksa_alamat(alamat);
         let Some((jenis, payload)) = payload.filter(|_| hasil.sah) else {
             return self
-                .tolak_tambang("alamat hadiah bukan alamat jaringan demo (rzvrg1...) yang sah");
+                .tolak_tambang("alamat hadiah bukan alamat testnet (tzvrg1...) yang sah");
         };
         if self.keadaan_node().status != "sinkron" {
             return self.tolak_tambang("node belum sinkron dengan jaringan demo");

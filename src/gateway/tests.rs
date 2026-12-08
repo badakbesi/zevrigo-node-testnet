@@ -30,7 +30,7 @@ fn h(byte: u8) -> Hex32 {
 
 fn chain_info() -> ChainInfo {
     ChainInfo {
-        network: NetworkName::new(Network::Regtest),
+        network: NetworkName::new(Network::Testnet),
         height: 7,
         best_block_id: h(0xb7),
         chainwork: h(0x00),

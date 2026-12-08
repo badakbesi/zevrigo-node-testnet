@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# >>> PERINGATAN 1 Des 2026 malam (Quick): TIDAK COCOK untuk testnet, JANGAN dijalankan apa adanya. <<<
+# Skrip ini masih ditulis untuk pola regtest "satu susunan sama persis di SETIAP VPS resmi" (DEC-47/DEC-48,
+# ~/zevrigo-regtest/susunan, compose.yaml + compose.publik.yaml). Testnet TIDAK memakai pola itu: 3 VPS punya
+# PERAN BERBEDA (demo = seed+pusat layanan, eu/roy = seed saja) dan HANYA SATU compose.yaml (lihat README.md
+# folder ini dan scripts/{pc,vps-demo,vps-eu,vps-roy}.env.contoh). Untuk memasang testnet, pakai perintah manual
+# di README (scp compose.yaml + .env yang sesuai ke ~/zevrigo-testnet/susunan/ tiap VPS, lalu docker compose up -d
+# --no-build) -- BUKAN skrip ini. Sisa berkas di bawah adalah salinan apa adanya dari regtest, belum disesuaikan.
+#
 # vps-resmi-pasang.sh - memasang susunan VPS resmi (TSK-M76, DEC-47) ke SATU VPS resmi Zevrigo. Susunannya sama di setiap VPS:
 # compose.yaml + compose.publik.yaml dari repo ini, profile demo, pilihan per VPS hanya di ~/zevrigo-regtest/susunan/.env.
 # Dijalankan dari repo zevrigo-regtest di komputer pencipta (WSL), kunci SSH VPS sudah dimuat ke ssh-agent:

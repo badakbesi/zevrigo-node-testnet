@@ -263,7 +263,7 @@ fn answers_methods() {
     assert_eq!(tambang["result"]["status"], "berhenti");
     assert_eq!(tambang["result"]["blokSesiIni"], 0);
 
-    let alamat = encode_address(Network::Regtest, OutputKind::SingleKey, &[9; 32]);
+    let alamat = encode_address(Network::Testnet, OutputKind::SingleKey, &[9; 32]);
     assert_eq!(
         call(a, "periksa_alamat", &json!({"alamat": alamat}))["result"],
         json!({"sah": true, "alasan": null})
@@ -323,7 +323,7 @@ fn answers_methods() {
         .collect();
     assert!(
         teks.iter()
-            .any(|t| t.starts_with("perintah jarak jauh: simpan_pengaturan (alamat hadiah rzvrg1")),
+            .any(|t| t.starts_with("perintah jarak jauh: simpan_pengaturan (alamat hadiah tzvrg1")),
         "{teks:?}"
     );
     assert!(
@@ -385,7 +385,7 @@ fn limits_wrong_tokens_and_large_bodies() {
 fn mining_marker_is_kept_until_stopped_by_command() {
     let dir = folder();
     assert_eq!(baca_lanjut(&dir), None);
-    let alamat = encode_address(Network::Regtest, OutputKind::SingleKey, &[3; 32]);
+    let alamat = encode_address(Network::Testnet, OutputKind::SingleKey, &[3; 32]);
     simpan_lanjut(&dir, &format!(" {alamat} "), 120).unwrap();
     assert_eq!(baca_lanjut(&dir), Some((alamat.clone(), 120)));
     std::fs::write(dir.join(BERKAS_LANJUT), "rusak").unwrap();
@@ -439,7 +439,7 @@ fn utxo(index: u32, zvrg: u128, spendable_at: u64) -> UtxoInfo {
 impl RpcBackend for NodeSaldo {
     fn chain_info(&self) -> Result<ChainInfo, RpcError> {
         Ok(ChainInfo {
-            network: NetworkName::new(Network::Regtest),
+            network: NetworkName::new(Network::Testnet),
             height: 200,
             best_block_id: h(0xb7),
             chainwork: h(0x00),
@@ -501,21 +501,21 @@ fn reports_balance_of_reward_address() {
         ))
         .unwrap();
     let setup = Setup::start_node(None, format!("http://{}", node.local_addr()));
-    let ada = encode_address(Network::Regtest, OutputKind::SingleKey, &[0x33; 32]);
+    let ada = encode_address(Network::Testnet, OutputKind::SingleKey, &[0x33; 32]);
     let jawab = call(setup.addr, "saldo", &json!({"alamat": ada}));
     assert_eq!(
         jawab["result"],
         json!({"tinggi": 200, "matang": "5", "belumMatang": "7", "jumlahOutput": 3}),
         "{jawab}"
     );
-    let kosong = encode_address(Network::Regtest, OutputKind::SingleKey, &[0x44; 32]);
+    let kosong = encode_address(Network::Testnet, OutputKind::SingleKey, &[0x44; 32]);
     assert_eq!(
         call(setup.addr, "saldo", &json!({"alamat": kosong}))["result"],
         json!({"tinggi": 200, "matang": "0", "belumMatang": "0", "jumlahOutput": 0})
     );
-    let testnet = encode_address(Network::Testnet, OutputKind::SingleKey, &[0x33; 32]);
+    let regtest = encode_address(Network::Regtest, OutputKind::SingleKey, &[0x33; 32]);
     assert_eq!(
-        code(&call(setup.addr, "saldo", &json!({"alamat": testnet}))),
+        code(&call(setup.addr, "saldo", &json!({"alamat": regtest}))),
         Some(i64::from(INVALID_PARAMS))
     );
     assert_eq!(
@@ -526,7 +526,7 @@ fn reports_balance_of_reward_address() {
     rt.block_on(node.stop());
 
     let mati = Setup::start(None);
-    let ada = encode_address(Network::Regtest, OutputKind::SingleKey, &[0x33; 32]);
+    let ada = encode_address(Network::Testnet, OutputKind::SingleKey, &[0x33; 32]);
     assert_eq!(
         code(&call(mati.addr, "saldo", &json!({"alamat": ada}))),
         Some(i64::from(GALAT_PERINTAH))

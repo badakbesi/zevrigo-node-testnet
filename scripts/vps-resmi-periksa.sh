@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+# >>> PERINGATAN 1 Des 2026 malam (Quick): TIDAK COCOK untuk testnet. <<<
+# Skrip ini memeriksa "semua VPS SAMA PERSIS" (pola DEC-47 regtest). Testnet justru SENGAJA punya peran berbeda
+# per VPS (demo = seed+pusat layanan, eu/roy = seed saja) -- menyamakannya adalah KELIRU untuk testnet. Untuk
+# verifikasi testnet, bandingkan `tinggi` dari `zevrigo-cli --testnet info` di keempat mesin (lihat README.md,
+# pola J4 di q225e_pasang_dan_jalankan.sh), bukan skrip ini. Sisa berkas di bawah adalah salinan apa adanya dari
+# regtest, belum disesuaikan.
+#
 # vps-resmi-periksa.sh - membandingkan semua VPS resmi Zevrigo (TSK-M76, DEC-47): susunannya harus sama persis. Dijalankan dari
 # komputer pencipta (WSL), kunci SSH semua VPS sudah dimuat ke ssh-agent:
 #   bash scripts/vps-resmi-periksa.sh [alias-ssh ...]        bawaan: zevrigo-vps (satu VPS resmi, DEC-48)

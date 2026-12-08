@@ -1,9 +1,9 @@
-//! Faucet jaringan demo regtest (Rancangan Ekosistem Demo v0.1 Bagian 4.7, TSK-M54 bagian A): server HTTP axum yang
-//! mengirim [`Settings::amount`] (bawaan 100 ZVRG) dari wallet faucet ke alamat regtest pengunjung.
+//! Faucet jaringan testnet (Rancangan Ekosistem Testnet, TSK-M54 bagian A): server HTTP axum yang
+//! mengirim [`Settings::amount`] (bawaan 100 ZVRG) dari wallet faucet ke alamat testnet pengunjung.
 //!
 //! - Kunci faucet: frasa 24 kata di `<datadir>/faucet-frasa.txt` (dibuat sekali, izin `0600`), jalur `m/44'/1'/0'/0/0`
-//!   seperti wallet CLI. Wallet ini panas (kunci di server) dan hanya untuk regtest; isinya dari kantong Faucet treasury
-//!   lewat isi ulang manual.
+//!   seperti wallet CLI. Wallet ini panas (kunci di server) dan hanya untuk testnet; diisi dari hasil tambang
+//!   operator (bukan treasury -- testnet tidak punya treasury, alokasi genesis `G` terkunci NUMS).
 //! - Batas (Q182, pencipta 22 November 2026): satu kali per alamat per 24 jam sejak kiriman terakhir ke alamat itu,
 //!   [`Settings::visitor_limit`] kali per pengunjung per 24 jam (jendela bergeser [`CLAIM_WINDOW_SECONDS`]), dan
 //!   [`Settings::daily_limit`] kiriman per hari UTC untuk semua pengunjung. Batas alamat dan batas harian disimpan di
@@ -47,7 +47,15 @@ use zevrigo_wallet_core::{
 use crate::cli::FaucetConfig;
 use crate::gateway::{DemoError, shutdown_signal};
 use crate::limit::{Limits, RateLimiter};
-use crate::upacara::REGTEST_NETWORK_ID;
+
+/// `network_id` testnet = `block_id` genesis testnet (Spesifikasi Validasi Bagian 10, `docs/reference/spesifikasi-validasi-v0.1.md`,
+/// dikonfirmasi silang dengan `zevrigo/crates/consensus/src/chain_params/tests.rs` konstanta `TESTNET_NETWORK_ID`
+/// dan `testnet_network_id()`; byte array dihitung terprogram dari hex resmi `e4b9f2fb...ce50c`, bukan ditranskrip manual).
+/// Dipakai untuk memvalidasi bahwa node yang dihubungi faucet adalah node jaringan yang benar.
+const TESTNET_NETWORK_ID: [u8; 32] = [
+    0xe4, 0xb9, 0xf2, 0xfb, 0x41, 0xc1, 0x6e, 0xa5, 0x4a, 0xa7, 0xab, 0x3f, 0x76, 0xf9, 0x2d, 0x4c,
+    0xb6, 0x9f, 0xa5, 0x01, 0xc5, 0xc9, 0x5e, 0x13, 0x17, 0xf9, 0xfc, 0xd4, 0x9c, 0xac, 0xe5, 0x0c,
+];
 
 /// Nama file frasa wallet faucet di dalam `--datadir`.
 pub const KEY_FILE: &str = "faucet-frasa.txt";
@@ -105,8 +113,8 @@ pub fn unix_now() -> u64 {
 /// Galat faucet. [`FaucetError::code`] dan [`FaucetError::http_status`] dipakai untuk jawaban HTTP.
 #[derive(Clone, Debug, PartialEq, Eq, Error)]
 pub enum FaucetError {
-    /// Alamat bukan alamat regtest yang sah.
-    #[error("alamat regtest tidak sah")]
+    /// Alamat bukan alamat testnet yang sah.
+    #[error("alamat testnet tidak sah")]
     BadAddress,
     /// Alamat tujuan adalah alamat faucet sendiri.
     #[error("alamat faucet sendiri tidak bisa menerima")]
@@ -135,8 +143,8 @@ pub enum FaucetError {
     /// Node tidak menjawab.
     #[error("node tidak bisa dihubungi: {0}")]
     NodeUnreachable(String),
-    /// Node bukan jaringan demo regtest.
-    #[error("node bukan jaringan demo regtest: {0}")]
+    /// Node bukan jaringan testnet.
+    #[error("node bukan jaringan testnet: {0}")]
     WrongNetwork(String),
     /// Node menolak permintaan atau transaksi.
     #[error("node menolak: {0}")]
@@ -303,7 +311,7 @@ impl FaucetStatus {
     #[must_use]
     pub fn to_json(&self) -> Value {
         json!({
-            "network": "regtest",
+            "network": "testnet",
             "address": self.address,
             "amount": self.amount.as_quanta().to_string(),
             "amount_zvrg": self.amount.to_zvrg_string(),
@@ -407,10 +415,10 @@ pub fn load_or_create_phrase(
     }
 }
 
-/// Kunci akun regtest dan payload alamat penerimaan pertama (`0/0`) dari frasa faucet tanpa passphrase.
+/// Kunci akun testnet dan payload alamat penerimaan pertama (`0/0`) dari frasa faucet tanpa passphrase.
 fn faucet_keys(mnemonic: &Mnemonic) -> Result<(ExtendedPrivKey, [u8; 32]), FaucetError> {
     let seed = mnemonic.to_seed("").map_err(key)?;
-    let account = account_key(&seed, Network::Regtest).map_err(key)?;
+    let account = account_key(&seed, Network::Testnet).map_err(key)?;
     let payload = account
         .derive_path(&[RECEIVE_BRANCH, 0])
         .and_then(|child| child.to_public())
@@ -530,7 +538,7 @@ impl Faucet {
             client,
             account,
             payload,
-            address: encode_address(Network::Regtest, OutputKind::SingleKey, &payload),
+            address: encode_address(Network::Testnet, OutputKind::SingleKey, &payload),
             settings,
             state_path,
             ledger,
@@ -568,7 +576,7 @@ impl Faucet {
         self.visitors.prune(now);
     }
 
-    /// Memeriksa node (jaringan regtest, genesis regtest) lalu mengumpulkan koin faucet: UTXO yang belum dibelanjakan
+    /// Memeriksa node (jaringan testnet, genesis testnet) lalu mengumpulkan koin faucet: UTXO yang belum dibelanjakan
     /// mempool, ditambah output mempool ke faucet yang belum dibelanjakan kiriman sendiri.
     async fn view(&mut self) -> Result<View, FaucetError> {
         let info = self
@@ -576,7 +584,7 @@ impl Faucet {
             .get_chain_info()
             .await
             .map_err(|error| node_error(&error))?;
-        if info.network.network() != Network::Regtest {
+        if info.network.network() != Network::Testnet {
             return Err(FaucetError::WrongNetwork(String::from(info.network)));
         }
         if !self.genesis_checked {
@@ -585,7 +593,7 @@ impl Faucet {
                 .get_block_hash(0)
                 .await
                 .map_err(|error| node_error(&error))?;
-            if *id.bytes() != REGTEST_NETWORK_ID {
+            if *id.bytes() != TESTNET_NETWORK_ID {
                 return Err(FaucetError::WrongNetwork(String::from(id)));
             }
             self.genesis_checked = true;
@@ -705,12 +713,12 @@ impl Faucet {
         now: u64,
     ) -> Result<Payout, FaucetError> {
         self.roll(now);
-        let (kind, payload) = decode_address(Network::Regtest, address.trim())
+        let (kind, payload) = decode_address(Network::Testnet, address.trim())
             .map_err(|_| FaucetError::BadAddress)?;
         if payload == self.payload {
             return Err(FaucetError::OwnAddress);
         }
-        let canonical = encode_address(Network::Regtest, kind, &payload);
+        let canonical = encode_address(Network::Testnet, kind, &payload);
         if self.ledger.count >= self.settings.daily_limit {
             return Err(FaucetError::DailyLimit);
         }
@@ -744,7 +752,7 @@ impl Faucet {
             tip_height: view.tip_height,
         };
         let aux_rand = (self.random)().map_err(|error| FaucetError::Internal(error.to_string()))?;
-        let network_id = Hash32::from_bytes(REGTEST_NETWORK_ID);
+        let network_id = Hash32::from_bytes(TESTNET_NETWORK_ID);
         let (plan, tx) =
             build_transaction(&view.coins, &request, &self.account, &network_id, &aux_rand)
                 .map_err(|error| match error {
