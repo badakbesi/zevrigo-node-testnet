@@ -1,35 +1,33 @@
-# Daftar izin konteks build paket Docker (TSK-M33, DEC-39). Konteks = folder zevrigo_lab; BuildKit membaca berkas ini
-# karena namanya <Dockerfile>.dockerignore di samping Dockerfile. Yang tidak diizinkan di bawah tidak dikirim ke Docker,
-# termasuk ai_advisory_hub, .agent, zevrigo-wallet, .git, hasil build, rust-toolchain.toml, dan .cargo.
-# Sejak 1 Des 2026 (AGENDA A16/A16.3): zevrigo (salinan), zevrigo-explorer, zevrigo-regtest dipindah ke regtest/ di dalam
-# zevrigo_lab -- jalur di bawah diberi prefiks regtest/ untuk ketiganya; zevrigo-blog TETAP di zevrigo_lab/ (tanpa prefiks).
+# Daftar izin konteks build image zevrigo:testnet (8 Des 2026). Konteks = folder zevrigo-testnet; BuildKit membaca berkas
+# ini karena namanya <Dockerfile>.dockerignore di samping Dockerfile. Yang tidak diizinkan di bawah tidak dikirim ke
+# Docker: repo wallet/node-desktop/node-vps-remote, aplikasi app/ explorer, cadangan zevrigo.salinan-lama-8des, .git,
+# hasil build, rust-toolchain.toml, dan .cargo.
 *
-!regtest/zevrigo/Cargo.toml
-!regtest/zevrigo/Cargo.lock
-!regtest/zevrigo/crates
-!regtest/zevrigo/apps/node
-!regtest/zevrigo/apps/cli
-!regtest/zevrigo/apps/miner
-!regtest/zevrigo/tests
-!regtest/zevrigo/vendor
-!regtest/zevrigo-explorer/Cargo.toml
-!regtest/zevrigo-explorer/Cargo.lock
-!regtest/zevrigo-explorer/src
-!regtest/zevrigo-explorer/web
-!regtest/zevrigo-regtest/Cargo.toml
-!regtest/zevrigo-regtest/Cargo.lock
-!regtest/zevrigo-regtest/src
-!regtest/zevrigo-regtest/mesin
-!zevrigo-blog
+!zevrigo/Cargo.toml
+!zevrigo/Cargo.lock
+!zevrigo/crates
+!zevrigo/apps/node
+!zevrigo/apps/cli
+!zevrigo/apps/miner
+!zevrigo/tests
+!zevrigo/vendor
+!zevrigo-explorer-testnet/Cargo.toml
+!zevrigo-explorer-testnet/Cargo.lock
+!zevrigo-explorer-testnet/src
+!zevrigo-explorer-testnet/web
+!zevrigo-node-testnet/Cargo.toml
+!zevrigo-node-testnet/Cargo.lock
+!zevrigo-node-testnet/src
+!zevrigo-node-testnet/mesin
 # Hasil build dan paket npm. Jangan memakai pola **/target atau **/out: crates/pow/src/target adalah modul Rust (Q151
 # percobaan 1 gagal karena itu).
 **/node_modules
 **/.git
 **/.next
-regtest/zevrigo/target
-regtest/zevrigo-explorer/target
-regtest/zevrigo-regtest/target
-regtest/zevrigo-explorer/web/out
-zevrigo-blog/out
+zevrigo/target
+zevrigo-node-testnet/target
+zevrigo-node-testnet/mesin/target
+zevrigo-explorer-testnet/target
+zevrigo-explorer-testnet/web/out
 **/*.tsbuildinfo
 **/next-env.d.ts

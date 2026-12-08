@@ -12,16 +12,17 @@
 # memasang ulang apa pun di VPS: bandingkan dulu dengan https://github.com/badakbesi/zevrigo-testnet/blob/main/compose.yaml
 # bila repo itu masih ada, supaya detail kecil (urutan argumen, nama tepat) tidak meleset dari yang pernah berjalan.
 #
-# Beda dari regtest: SATU compose.yaml saja (tanpa compose.publik.yaml terpisah) -- testnet tidak punya varian
-# "peserta lokal" seperti regtest (Q225e: COMPOSE_FILE=compose.yaml di keempat mesin). Memakai IMAGE YANG SAMA
-# dengan regtest (zevrigo:regtest) -- TIDAK ada image/Dockerfile sendiri untuk testnet; jaringan dipilih lewat
-# argumen --testnet di command, bukan lewat image (q225d.md langkah 4). File Dockerfile di folder ini adalah
-# SISA salinan yang TIDAK terpakai untuk testnet -- lihat peringatan di kepala Dockerfile itu.
+# Beda dari regtest: SATU compose.yaml saja (tanpa compose.publik.yaml terpisah). 8 Des 2026: memakai IMAGE SENDIRI
+# `zevrigo:testnet` (Dockerfile repo ini, konteks folder zevrigo-testnet), BUKAN lagi zevrigo:regtest -- image itu
+# berisi faucet/gerbang regtest yang menolak node testnet. Program layanan: `zevrigo-testnet-service` (bukan
+# `zevrigo-regtest`). Bangun di PC: `docker compose build node-testnet` (atau `make docker-build`), lalu kirim ke VPS
+# dengan docker save/load; di VPS selalu `up -d --no-build`.
 #
 # Profile (tanpa COMPOSE_PROFILES tidak ada layanan yang menyala):
 #   testnet-seed    node P2P testnet + tunnel Cloudflare -- di SEMUA 3 VPS resmi (demo, eu, roy)
-#   testnet-pusat   explorer + gerbang RPC + faucet -- HANYA VPS demo (VPS eu/roy RAM tidak cukup, RENCANA_TESTNET
+#   testnet-pusat   explorer + gerbang RPC + faucet + node-pengamat -- HANYA VPS demo (VPS eu/roy RAM tidak cukup, RENCANA_TESTNET
 #                   keputusan pencipta 30 Nov 17.15: hanya PC yang menambang/melayani faucet)
+#   testnet-cadangan penambang-cadangan-testnet -- VPS (8 Des 2026: VPS demo), menambang hanya bila chain diam
 #   testnet-pc      node-penambang-testnet + miner-berkala-testnet -- komputer pencipta (PC), mengisi faucet
 #
 # Port (pola `x_80N`, x=1 untuk testnet; bandingkan regtest x=2, mainnet x=0 -- lihat default_p2p_port di kode inti):
@@ -29,21 +30,31 @@
 #   18802  HTTP explorer (dalam namespace node-testnet)   18803  P2P WebSocket PUBLIK (lewat tunnel Cloudflare)
 #   18804  gerbang RPC publik (hanya metode aman)         18805  faucet publik (lewat node-faucet-testnet)
 #
-# Domain (tunnel Cloudflare, Q225c): testnet-seed-p2p[-eu|-roy].zevrigo.online -> localhost:18803 di tiap VPS.
-# VPS demo memakai tunnel `zevrigo` yang SUDAH ADA (dipakai bersama regtest, token sama, tanpa token baru). VPS eu
-# dan roy masing-masing punya tunnel BARU sendiri (`zevrigo-testnet-eu`, `zevrigo-testnet-roy`), token di
-# ~/zevrigo-testnet/rahasia/tunnel.env (izin 600) -- TIDAK pernah ditulis oleh skrip ke keluaran/chat.
-# explorer/gerbang-rpc/faucet publik TETAP terpusat di VPS demo saja (pola sama dengan regtest/DEC-48); domainnya
-# BELUM dipasang di tunnel per 30 Nov 2026 (hanya seed-p2p yang sudah punya route, lihat q225c_panduan_tunnel.md).
+# Tunnel Cloudflare (8 Des 2026, keputusan pencipta): VPS demo memakai tunnel BARU `zevrigo-testnet`, TERPISAH dari
+# tunnel `zevrigo` milik regtest. (Dulu direncanakan berbagi token tunnel `zevrigo`: dua connector satu token = replika,
+# Cloudflare membagi permintaan ke keduanya dan sebagian permintaan regtest/testnet gagal.) Token di
+# ~/zevrigo-testnet/rahasia/tunnel.env (izin 600, satu baris TUNNEL_TOKEN=), diketik pencipta langsung di VPS, tidak
+# pernah lewat Quick/chat. Route ("Published application"), semua tipe HTTP (dipasang pencipta 8 Des 15.30):
+#   testnet-seed-p2p.zevrigo.online     -> localhost:18803             seed P2P WebSocket (= ZVRG_HOST_SEED_TESTNET)
+#   testnet-gerbang-rpc.zevrigo.online  -> localhost:18804             gerbang RPC wallet
+#   testnet-faucet.zevrigo.online       -> node-faucet-testnet:18805   faucet, lewat jaringan Docker
+#   testnet-explorer.zevrigo.online     -> localhost:18802             explorer
+# localhost = namespace node-testnet (cloudflared berbagi namespace itu). VPS eu: tunnel sendiri, hanya route seed.
 #
-# TESTNET_SEEDS (3 PeerId) sudah TERTANAM di binary node sejak Q225d -- node dengan --seed-resmi (bawaan untuk
-# testnet, kecuali --tanpa-seed-resmi) otomatis menyambung ke ketiganya, TANPA perlu --connect manual.
+# Seed bawaan (TESTNET_SEEDS di repo inti, worktree bad2368) KOSONG sampai langkah 5 F4. Sampai itu, node lain
+# (node-faucet-testnet di VPS, node-penambang-testnet di PC) tersambung lewat ZVRG_CONNECT_TESTNET = alamat publik seed
+# demo lengkap dengan PeerId (tercetak di log node-testnet sebagai baris p2p-ws:), seperti peserta:
+#   /dns4/testnet-seed-p2p.zevrigo.online/tcp/443/tls/sni/testnet-seed-p2p.zevrigo.online/ws/p2p/<PeerId seed demo>
+# Kosong = node itu berhenti dengan galat argumen (sengaja terlihat, bukan diam tanpa rekan).
 name: zevrigo-testnet
 
 services:
   node-testnet:
     profiles: ["testnet-seed"]
-    image: zevrigo:regtest
+    image: zevrigo:testnet
+    build:
+      context: ..
+      dockerfile: zevrigo-node-testnet/Dockerfile
     pull_policy: never
     # ZVRG_HOST_SEED_TESTNET beda per VPS (lihat scripts/*.env.contoh): demo "testnet-seed-p2p.zevrigo.online",
     # eu "...-eu...", roy "...-roy...". --seed-resmi di sini AMAN dipakai di seed sendiri (libp2p menolak dial ke
@@ -75,7 +86,7 @@ services:
 
   explorer-testnet:
     profiles: ["testnet-pusat"]
-    image: zevrigo:regtest
+    image: zevrigo:testnet
     pull_policy: never
     entrypoint: ["zevrigo-explorer"]
     command:
@@ -101,11 +112,10 @@ services:
 
   gerbang-rpc-testnet:
     profiles: ["testnet-pusat"]
-    # Binary yang sama dengan regtest (image zevrigo:regtest; tidak ada "zevrigo-testnet" biner tersendiri). Meneruskan
-    # hanya metode aman ke RPC node-testnet lokal (127.0.0.1:18801); get_block_template/submit_block ditolak -32601.
-    image: zevrigo:regtest
+    # Program zevrigo-testnet-service mode rpc (image zevrigo:testnet). Meneruskan hanya metode aman ke RPC node-testnet lokal (127.0.0.1:18801); get_block_template/submit_block ditolak -32601.
+    image: zevrigo:testnet
     pull_policy: never
-    entrypoint: ["zevrigo-regtest"]
+    entrypoint: ["zevrigo-testnet-service"]
     command: ["rpc", "--trust-proxy", "--rate", "60"]
     tmpfs:
       - /data
@@ -119,21 +129,21 @@ services:
 
   node-faucet-testnet:
     profiles: ["testnet-pusat"]
-    image: zevrigo:regtest
+    image: zevrigo:testnet
     pull_policy: never
-    command: ["--testnet", "--datadir", "/data", "--seed-resmi"]
+    command: ["--testnet", "--datadir", "/data", "--seed-resmi", "--connect", "${ZVRG_CONNECT_TESTNET:-}"]
     volumes:
       - zvrg-testnet-faucet:/data
-    mem_limit: 256m
+    mem_limit: 384m
     cpus: 0.5
     stop_grace_period: 30s
     restart: unless-stopped
 
   faucet-testnet:
     profiles: ["testnet-pusat"]
-    image: zevrigo:regtest
+    image: zevrigo:testnet
     pull_policy: never
-    entrypoint: ["zevrigo-regtest"]
+    entrypoint: ["zevrigo-testnet-service"]
     command:
       - faucet
       - --datadir
@@ -141,7 +151,7 @@ services:
       - --http-bind
       - 0.0.0.0
       - --trust-proxy-host
-      - node-faucet-testnet
+      - node-testnet
       - --allow-origin
       - https://testnet-explorer.zevrigo.online
     network_mode: "service:node-faucet-testnet"
@@ -156,22 +166,25 @@ services:
 
   node-penambang-testnet:
     profiles: ["testnet-pc"]
-    image: zevrigo:regtest
+    image: zevrigo:testnet
     pull_policy: never
-    command: ["--testnet", "--datadir", "/data", "--seed-resmi"]
+    command: ["--testnet", "--datadir", "/data", "--seed-resmi", "--connect", "${ZVRG_CONNECT_TESTNET:-}"]
     volumes:
       - zvrg-testnet-penambang:/data
-    mem_limit: 256m
+    mem_limit: 384m
     cpus: 0.5
     stop_grace_period: 30s
     restart: unless-stopped
 
   miner-berkala-testnet:
     profiles: ["testnet-pc"]
+    # 8 Des 2026: --testnet WAJIB (bawaan miner adalah regtest, port 28801) dan --light (RandomX mode ringan 256 MiB;
+    # mode cepat butuh dataset 2 GiB). Uji PC 8 Des: node testnet 260 MiB saat blok ditambang, jadi node-faucet dan
+    # node-penambang 384m; miner 512m (memori miner belum terukur, container sudah selesai saat sampel diambil).
     # Beda dari regtest (payload dari berkas /data/payout-penambang): testnet memakai ZVRG_PAYOUT_TESTNET langsung
     # sebagai variabel lingkungan (lihat scripts/pc.env.contoh), diisi sekali dari alamat dompet penambang testnet
     # (dibuat manual, pola q212b_wallet.sh, 24 kata tercatat di kertas -- TIDAK pernah lewat Quick/chat).
-    image: zevrigo:regtest
+    image: zevrigo:testnet
     pull_policy: never
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -180,7 +193,7 @@ services:
         sleep 30
         case "$$ZVRG_PAYOUT_TESTNET" in *[!0-9a-f]* | "") echo "miner-berkala-testnet: ZVRG_PAYOUT_TESTNET tidak sah, tidak menambang"; exec sleep infinity ;; esac
         while :; do
-          zevrigo-miner --payout "$$ZVRG_PAYOUT_TESTNET" --blocks 1 || echo "miner-berkala-testnet: putaran gagal, dicoba lagi"
+          zevrigo-miner --testnet --light --payout "$$ZVRG_PAYOUT_TESTNET" --blocks 1 || echo "miner-berkala-testnet: putaran gagal, dicoba lagi"
           sleep "$$ZVRG_JEDA_TESTNET"
         done
     environment:
@@ -190,7 +203,66 @@ services:
     init: true
     depends_on:
       - node-penambang-testnet
-    mem_limit: 256m
+    mem_limit: 512m
+    # 8 Des 2026: 2 CPU (bukan 0,5). Hanya profile testnet-pc (komputer pencipta, 4 inti). Dengan 0,5 CPU tidak ada blok
+    # dalam 14 menit. Target blok sesudah genesis = pow_limit (cap waktu genesis 0, ASERT), sekitar 1.200 hash RandomX
+    # (uji PC: nonce 1097 dan 1517), dan mode ringan sekitar 10 hash/detik dengan CPU penuh.
+    cpus: 2.0
+    stop_grace_period: 10s
+    restart: unless-stopped
+
+  node-pengamat-testnet:
+    profiles: ["testnet-pusat"]
+    # 8 Des 2026 (pencipta: lengkapi VPS demo seperti regtest): node saksi, hanya menerima siaran. Tersambung ke seed
+    # lewat alamat publik Cloudflare (ZVRG_CONNECT_TESTNET), sama seperti peserta, jadi juga membuktikan jalur publik
+    # seed tetap hidup. 384m: node memverifikasi PoW RandomX ringan (cache ~256 MiB, uji PC 260 MiB).
+    image: zevrigo:testnet
+    pull_policy: never
+    command: ["--testnet", "--datadir", "/data", "--seed-resmi", "--connect", "${ZVRG_CONNECT_TESTNET:-}"]
+    volumes:
+      - zvrg-testnet-pengamat:/data
+    mem_limit: 384m
+    cpus: 0.5
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  penambang-cadangan-testnet:
+    profiles: ["testnet-cadangan"]
+    # 8 Des 2026 (pola penambang-cadangan regtest, Q181): di namespace node-testnet (RPC 127.0.0.1:18801). Setiap 30
+    # detik membaca tinggi chain; menambang SATU blok hanya bila tinggi tidak naik selama ZVRG_DIAM_TESTNET detik
+    # (bawaan 600), misalnya saat PC mati. Hadiah ke ZVRG_PAYOUT_TESTNET = payload PUBLIK dompet penambang PC (tidak
+    # ada kunci rahasia di VPS). Profile terpisah agar bisa dinyalakan juga di VPS lain dengan ZVRG_DIAM_TESTNET beda.
+    # zevrigo-cli dan zevrigo-miner WAJIB --testnet (bawaan keduanya regtest, port 28801). RandomX mode ringan.
+    image: zevrigo:testnet
+    pull_policy: never
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        case "$$ZVRG_PAYOUT_TESTNET" in *[!0-9a-f]* | "") echo "penambang-cadangan-testnet: ZVRG_PAYOUT_TESTNET tidak sah, tidak menambang"; exec sleep infinity ;; esac
+        [ "$${#ZVRG_PAYOUT_TESTNET}" -eq 64 ] || { echo "penambang-cadangan-testnet: ZVRG_PAYOUT_TESTNET bukan 64 hex, tidak menambang"; exec sleep infinity; }
+        echo "penambang-cadangan-testnet: menambang satu blok bila tinggi tidak naik $$ZVRG_DIAM_TESTNET detik"
+        last=""; since=$$(date +%s)
+        while :; do
+          h=$$(zevrigo-cli --testnet info 2>/dev/null | sed -n 's/^tinggi: //p')
+          now=$$(date +%s)
+          if [ -n "$$h" ] && [ "$$h" != "$$last" ]; then last=$$h; since=$$now; fi
+          if [ -n "$$h" ] && [ $$((now - since)) -ge "$$ZVRG_DIAM_TESTNET" ]; then
+            echo "penambang-cadangan-testnet: tinggi $$h diam $$((now - since)) detik, menambang satu blok"
+            zevrigo-miner --testnet --light --payout "$$ZVRG_PAYOUT_TESTNET" --blocks 1 || echo "penambang-cadangan-testnet: putaran gagal, dicoba lagi"
+            since=$$(date +%s)
+          fi
+          sleep 30
+        done
+    environment:
+      ZVRG_PAYOUT_TESTNET: ${ZVRG_PAYOUT_TESTNET:-}
+      ZVRG_DIAM_TESTNET: ${ZVRG_DIAM_TESTNET:-600}
+    tmpfs:
+      - /data
+    network_mode: "service:node-testnet"
+    init: true
+    depends_on:
+      - node-testnet
+    mem_limit: 512m
     cpus: 0.5
     stop_grace_period: 10s
     restart: unless-stopped
@@ -200,3 +272,4 @@ volumes:
   zvrg-testnet-penambang:
   zvrg-testnet-faucet:
   zvrg-testnet-faucet-dompet:
+  zvrg-testnet-pengamat:

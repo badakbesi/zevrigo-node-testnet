@@ -1,4 +1,4 @@
-# Zevrigo Regtest (MOD-18). Crate inti dari ../zevrigo (AGENDA P3).
+# Zevrigo Testnet Service (MOD-18). Crate inti dari ../zevrigo (git worktree repo inti, commit terkunci).
 .PHONY: fmt fmt-check lint check-forbidden test deps check-all docker-build
 
 fmt:
@@ -21,9 +21,8 @@ deps:
 
 check-all: fmt-check lint check-forbidden test
 
-# Paket Docker regtest (TSK-M33, Spesifikasi Docker v0.1): image zevrigo:regtest berisi node, CLI, dan miner (repo inti),
-# explorer + antarmuka web (zevrigo-explorer), zevrigo-regtest, dan blog (zevrigo-blog). Konteks build folder induk zevrigo_lab;
+# Paket Docker testnet (8 Des 2026): image zevrigo:testnet berisi node, CLI, dan miner (repo inti), explorer + antarmuka
+# web (zevrigo-explorer-testnet), dan zevrigo-testnet-service (repo ini). Konteks build folder induk zevrigo-testnet;
 # yang masuk konteks diatur Dockerfile.dockerignore.
 docker-build:
-# sejak 1 Des 2026 repo ini di zevrigo_lab/regtest/, jadi dua tingkat di atas (../..), bukan satu (..) lagi.
-	docker build -f Dockerfile -t zevrigo:regtest ../..
+	docker build -f Dockerfile -t zevrigo:testnet ..
