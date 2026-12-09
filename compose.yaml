@@ -24,6 +24,10 @@
 #                   keputusan pencipta 30 Nov 17.15: hanya PC yang menambang/melayani faucet)
 #   testnet-cadangan penambang-cadangan-testnet -- VPS (8 Des 2026: VPS demo), menambang hanya bila chain diam
 #   testnet-pc      node-penambang-testnet + miner-berkala-testnet -- komputer pencipta (PC), mengisi faucet
+#   testnet-ringan  node-pengawas-testnet + miner-ringan-testnet -- VPS kecil (9 Des 2026: VPS Eropa, 2 vCPU, 2 GB):
+#                   satu node pengawas (tanpa port masuk, tanpa tunnel) yang sekaligus dipakai miner; hadiah ke payload
+#                   PUBLIK di ZVRG_PAYOUT_TESTNET (9 Des 07.15: payload FAUCET, hadiah langsung mengisi faucet), tidak
+#                   ada kunci rahasia di VPS
 #
 # Port (pola `x_80N`, x=1 untuk testnet; bandingkan regtest x=2, mainnet x=0 -- lihat default_p2p_port di kode inti):
 #   18800  P2P TCP mentah (bawaan node, loopback)        18801  RPC mentah (bawaan node, loopback)
@@ -267,9 +271,57 @@ services:
     stop_grace_period: 10s
     restart: unless-stopped
 
+  node-pengawas-testnet:
+    profiles: ["testnet-ringan"]
+    # 9 Des 2026 (pencipta: VPS Eropa satu penambang + satu node pengawas, seringan mungkin). Node lengkap yang
+    # memverifikasi semua blok (pengawas) dan tersambung keluar ke seed demo lewat alamat publik Cloudflare
+    # (ZVRG_CONNECT_TESTNET) -- cocok untuk VPS NAT tanpa port masuk. Node yang SAMA dipakai miner-ringan-testnet
+    # (RPC 127.0.0.1:18801 di namespace ini), sehingga hanya satu cache RandomX node (~260 MiB), bukan dua.
+    image: zevrigo:testnet
+    pull_policy: never
+    command: ["--testnet", "--datadir", "/data", "--seed-resmi", "--connect", "${ZVRG_CONNECT_TESTNET:-}"]
+    volumes:
+      - zvrg-testnet-pengawas:/data
+    mem_limit: 384m
+    cpus: 0.5
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  miner-ringan-testnet:
+    profiles: ["testnet-ringan"]
+    # Pola miner-berkala-testnet, tetapi CPU dibatasi ZVRG_CPU_MINER_TESTNET (bawaan 1.0 = satu dari dua vCPU VPS
+    # Eropa, sisanya untuk node dan sistem). RandomX mode ringan (--light, cache 256 MiB). Catatan: target blok
+    # sesudah genesis = pow_limit (waktu genesis 0, ASERT), jadi kecepatan blok ditentukan jumlah penambang dan jeda,
+    # bukan kesulitan.
+    image: zevrigo:testnet
+    pull_policy: never
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "miner-ringan-testnet: satu blok lalu jeda $$ZVRG_JEDA_TESTNET detik, menunggu node-pengawas-testnet sinkron 60 detik"
+        sleep 60
+        case "$$ZVRG_PAYOUT_TESTNET" in *[!0-9a-f]* | "") echo "miner-ringan-testnet: ZVRG_PAYOUT_TESTNET tidak sah, tidak menambang"; exec sleep infinity ;; esac
+        [ "$${#ZVRG_PAYOUT_TESTNET}" -eq 64 ] || { echo "miner-ringan-testnet: ZVRG_PAYOUT_TESTNET bukan 64 hex, tidak menambang"; exec sleep infinity; }
+        while :; do
+          zevrigo-miner --testnet --light --payout "$$ZVRG_PAYOUT_TESTNET" --blocks 1 || echo "miner-ringan-testnet: putaran gagal, dicoba lagi"
+          sleep "$$ZVRG_JEDA_TESTNET"
+        done
+    environment:
+      ZVRG_PAYOUT_TESTNET: ${ZVRG_PAYOUT_TESTNET:-}
+      ZVRG_JEDA_TESTNET: ${ZVRG_JEDA_TESTNET:-120}
+    network_mode: "service:node-pengawas-testnet"
+    init: true
+    depends_on:
+      - node-pengawas-testnet
+    mem_limit: 512m
+    cpus: ${ZVRG_CPU_MINER_TESTNET:-1.0}
+    stop_grace_period: 10s
+    restart: unless-stopped
+
 volumes:
   zvrg-testnet-data:
   zvrg-testnet-penambang:
   zvrg-testnet-faucet:
   zvrg-testnet-faucet-dompet:
   zvrg-testnet-pengamat:
+  zvrg-testnet-pengawas:
